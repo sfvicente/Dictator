@@ -39,17 +39,28 @@ public interface IStatsService
 
 public class StatsService : IStatsService
 {
+    private readonly IGameState _gameState;
     private readonly IRandomService _randomService;
     private readonly IGroupService _groupService;
 
-    public int MonthlyMinimalPopularityAndStrength { get; set; }
-    public int PlayerStrength { get; set; }
-
-    public StatsService(IRandomService randomService, IGroupService groupService)
+    public int MonthlyMinimalPopularityAndStrength
     {
-        Initialise();
+        get => _gameState.MonthlyMinimalPopularityAndStrength;
+        set => _gameState.MonthlyMinimalPopularityAndStrength = value;
+    }
+
+    public int PlayerStrength
+    {
+        get => _gameState.PlayerStrength;
+        set => _gameState.PlayerStrength = value;
+    }
+
+    public StatsService(IGameState gameState, IRandomService randomService, IGroupService groupService)
+    {
+        _gameState = gameState;
         _randomService = randomService;
         _groupService = groupService;
+        Initialise();
     }
 
     public void Initialise()

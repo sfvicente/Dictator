@@ -6,6 +6,7 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class StatsServiceTests
 {
+    private GameState _gameState;
     private Mock<IRandomService> _randomServiceMock;
     private Mock<IGroupService> _groupServiceMock;
     private StatsService _statsService;
@@ -13,9 +14,10 @@ public class StatsServiceTests
     [SetUp]
     public void SetUp()
     {
+        _gameState = new GameState();
         _randomServiceMock = new Mock<IRandomService>();
         _groupServiceMock = new Mock<IGroupService>();
-        _statsService = new StatsService(_randomServiceMock.Object, _groupServiceMock.Object);
+        _statsService = new StatsService(_gameState, _randomServiceMock.Object, _groupServiceMock.Object);
     }
 
     [Test]
