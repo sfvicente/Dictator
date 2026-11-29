@@ -7,12 +7,14 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class StateManagementServiceTests
 {
+    private GameState _gameState;
     private StateManagementService _stateManagementService;
 
     [SetUp]
     public void SetUp()
     {
-        _stateManagementService = new StateManagementService();
+        _gameState = new GameState();
+        _stateManagementService = new StateManagementService(_gameState);
     }
 
     [Test]

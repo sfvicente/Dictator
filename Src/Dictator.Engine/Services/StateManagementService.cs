@@ -12,24 +12,28 @@ public interface IStateManagementService
 
 public class StateManagementService : IStateManagementService
 {
-    private bool _hasAmericanLoanBeenGranted;
-    private bool _hasRussianLoanBeenGranted;
+    private readonly IGameState _gameState;
+
+    public StateManagementService(IGameState gameState)
+    {
+        _gameState = gameState;
+    }
 
     public void Initialise()
     {
-        _hasAmericanLoanBeenGranted = false;
-        _hasRussianLoanBeenGranted = false;
+        _gameState.HasAmericanLoanBeenGranted = false;
+        _gameState.HasRussianLoanBeenGranted = false;
     }
 
     public bool HasLoanBeenGranted(LenderCountry lenderCountry)
     {
         if (lenderCountry == LenderCountry.America)
         {
-            return _hasAmericanLoanBeenGranted;
+            return _gameState.HasAmericanLoanBeenGranted;
         }
         else if (lenderCountry == LenderCountry.Russia)
         {
-            return _hasRussianLoanBeenGranted;
+            return _gameState.HasRussianLoanBeenGranted;
         }
 
         throw new InvalidEnumArgumentException(nameof(lenderCountry));
@@ -39,12 +43,12 @@ public class StateManagementService : IStateManagementService
     {
         if (lenderCountry == LenderCountry.America)
         {
-            _hasAmericanLoanBeenGranted = true;
+            _gameState.HasAmericanLoanBeenGranted = true;
             return;
         }
         else if (lenderCountry == LenderCountry.Russia)
         {
-            _hasRussianLoanBeenGranted = true;
+            _gameState.HasRussianLoanBeenGranted = true;
             return;
         }
 
