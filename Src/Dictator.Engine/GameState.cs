@@ -7,9 +7,14 @@ public interface IGameState
 {
     void Initialise();
     Account GetAccount();
+    Group[] GetGroups();
     Audience[] GetAudiences();
     Decision[] GetDecisions();
     News[] GetNews();
+    int PlayerStrength { get; set; }
+    int MonthlyMinimalPopularityAndStrength { get; set; }
+    bool HasAmericanLoanBeenGranted { get; set; }
+    bool HasRussianLoanBeenGranted { get; set; }
 }
 
 public class GameState : IGameState
@@ -17,9 +22,14 @@ public class GameState : IGameState
     private readonly IAccountSettings _accountSettings;
 
     public Account Account { get; set; } = new();
+    public Group[] Groups { get; set; } = [];
     public Audience[] Audiences { get; set; } = [];
     public Decision[] Decisions { get; set; } = [];
     public News[] News { get; set; } = [];
+    public int PlayerStrength { get; set; } = 4;
+    public int MonthlyMinimalPopularityAndStrength { get; set; }
+    public bool HasAmericanLoanBeenGranted { get; set; }
+    public bool HasRussianLoanBeenGranted { get; set; }
 
     public GameState()
         : this(new AccountSettings())
@@ -38,6 +48,11 @@ public class GameState : IGameState
         Account.MonthlyCosts = _accountSettings.InitialMonthlyCosts;
         Account.HasSwissBankAccount = _accountSettings.HasSwissBankAccount;
         Account.SwissBankAccountBalance = _accountSettings.InitialSwissBankAccountBalance;
+        PlayerStrength = 4;
+        MonthlyMinimalPopularityAndStrength = 0;
+        HasAmericanLoanBeenGranted = false;
+        HasRussianLoanBeenGranted = false;
+        LoadGroupsData();
         LoadAudienceData();
         LoadDecisionsData();
         LoadNewsData();
@@ -46,6 +61,11 @@ public class GameState : IGameState
     public Account GetAccount()
     {
         return Account;
+    }
+
+    public Group[] GetGroups()
+    {
+        return Groups;
     }
 
     public Audience[] GetAudiences()
@@ -61,6 +81,21 @@ public class GameState : IGameState
     public News[] GetNews()
     {
         return News;
+    }
+
+    private void LoadGroupsData()
+    {
+        Groups =
+        [
+            new Group(GroupType.Army, 7, 6, "The ARMY", "   ARMY   "),
+            new Group(GroupType.Peasants, 7, 6, "The PEASANTS", " PEASANTS "),
+            new Group(GroupType.Landowners, 7, 6, "The LANDOWNERS", "LANDOWNERS"),
+            new Group(GroupType.Guerillas, 0, 6, "The GUERILLAS", "GUERILLAS "),
+            new Group(GroupType.Leftotans, 7, 6, "The LEFTOTANS", "LEFTOTANS "),
+            new Group(GroupType.SecretPolice, 7, 6, "The SECRET POLICE", " S.POLICE "),
+            new Group(GroupType.Russians, 7, 0, "The RUSSIANS", " RUSSIANS "),
+            new Group(GroupType.Americans, 7, 0, "The AMERICANS", "AMERICANS ")
+        ];
     }
 
     private void LoadAudienceData()

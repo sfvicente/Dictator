@@ -31,6 +31,11 @@ public class GameStateTests
         Assert.AreEqual(24, audiences.Length);
         Assert.AreEqual(19, decisions.Length);
         Assert.AreEqual(6, news.Length);
+        Assert.AreEqual(8, _gameState.GetGroups().Length);
+        Assert.AreEqual(4, _gameState.PlayerStrength);
+        Assert.AreEqual(0, _gameState.MonthlyMinimalPopularityAndStrength);
+        Assert.IsFalse(_gameState.HasAmericanLoanBeenGranted);
+        Assert.IsFalse(_gameState.HasRussianLoanBeenGranted);
     }
 
     [Test]

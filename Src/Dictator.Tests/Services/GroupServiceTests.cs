@@ -6,12 +6,14 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class GroupServiceTests
 {
+    private GameState _gameState;
     private GroupService _groupService;
 
     [SetUp]
     public void Setup()
     {
-        _groupService = new GroupService();
+        _gameState = new GameState();
+        _groupService = new GroupService(_gameState);
         _groupService.Initialise();
     }
 

@@ -36,17 +36,19 @@ public interface IGroupService
 /// </summary>
 public class GroupService : IGroupService
 {
-    private Group[] _groups;
     private const int MaxPopularityAndStrength = 9;
     private const int MinPopularityAndStrength = 0;
+    private readonly IGameState _gameState;
 
-    public GroupService()
+    public GroupService(IGameState gameState)
     {
+        _gameState = gameState;
     }
 
     public void Initialise()
     {
-        _groups = [
+        Group[] groups =
+        [
             new Group(GroupType.Army, 7, 6, "The ARMY", "   ARMY   "),
             new Group(GroupType.Peasants, 7, 6, "The PEASANTS", " PEASANTS "),
             new Group(GroupType.Landowners, 7, 6, "The LANDOWNERS", "LANDOWNERS"),
@@ -56,16 +58,25 @@ public class GroupService : IGroupService
             new Group(GroupType.Russians, 7, 0, "The RUSSIANS", " RUSSIANS "),
             new Group(GroupType.Americans, 7, 0, "The AMERICANS", "AMERICANS "),
         ];
+
+        Group[] currentGroups = _gameState.GetGroups();
+        if (currentGroups != null && currentGroups.Length == groups.Length)
+        {
+            for (int i = 0; i < groups.Length; i++)
+            {
+                currentGroups[i] = groups[i];
+            }
+        }
     }
 
     public int GetPopularityByGroupType(GroupType groupType)
     {
-        return _groups[(int)groupType].Popularity;
+        return _gameState.GetGroups()[(int)groupType].Popularity;
     }
 
     public int GetStrengthByGroupType(GroupType groupType)
     {
-        return _groups[(int)groupType].Strength;
+        return _gameState.GetGroups()[(int)groupType].Strength;
     }
 
     public GroupType GetGroupTypeByCountry(LenderCountry country)
@@ -91,35 +102,37 @@ public class GroupService : IGroupService
 
     public Group GetGroupByType(GroupType groupType)
     {
-        return _groups[(int)groupType];
+        return _gameState.GetGroups()[(int)groupType];
     }
 
     public string GetGroupNameByIndex(int index)
     {
+        Group[] groups = _gameState.GetGroups();
         ArgumentOutOfRangeException.ThrowIfLessThan(index, 0);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _groups.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, groups.Length);
 
-        return _groups[index].Name;
+        return groups[index].Name;
     }
 
     public Group[] GetGroups()
     {
-        return (Group[])_groups.Clone();
+        return (Group[])_gameState.GetGroups().Clone();
     }
 
     public Group GetGroupById(int groupId)
     {
+        Group[] groups = _gameState.GetGroups();
         ArgumentOutOfRangeException.ThrowIfLessThan(groupId, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(groupId, _groups.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(groupId, groups.Length);
 
-        return _groups[groupId - 1];
+        return groups[groupId - 1];
     }
 
     public void SetPopularity(GroupType groupType, int popularity)
     {
         int index = (int)groupType;
 
-        _groups[index].Popularity = Math.Clamp(popularity, MinPopularityAndStrength, MaxPopularityAndStrength);
+        _gameState.GetGroups()[index].Popularity = Math.Clamp(popularity, MinPopularityAndStrength, MaxPopularityAndStrength);
     }
 
     public void IncreasePopularity(GroupType groupType, int amount)
@@ -127,14 +140,15 @@ public class GroupService : IGroupService
         ArgumentOutOfRangeException.ThrowIfLessThan(amount, 1);
 
         int index = (int)groupType;
+        Group[] groups = _gameState.GetGroups();
 
-        if (_groups[index].Popularity + amount < MaxPopularityAndStrength)
+        if (groups[index].Popularity + amount < MaxPopularityAndStrength)
         {
-            _groups[index].Popularity += amount;
+            groups[index].Popularity += amount;
         }
         else
         {
-            _groups[index].Popularity = MaxPopularityAndStrength;
+            groups[index].Popularity = MaxPopularityAndStrength;
         }
     }
 
@@ -146,14 +160,15 @@ public class GroupService : IGroupService
     public void DecreasePopularity(GroupType groupType, int amount)
     {
         int index = (int)groupType;
+        Group[] groups = _gameState.GetGroups();
 
-        if (_groups[index].Popularity - amount > MinPopularityAndStrength)
+        if (groups[index].Popularity - amount > MinPopularityAndStrength)
         {
-            _groups[index].Popularity -= amount;
+            groups[index].Popularity -= amount;
         }
         else
         {
-            _groups[index].Popularity = MinPopularityAndStrength;
+            groups[index].Popularity = MinPopularityAndStrength;
         }
     }
 
@@ -163,23 +178,24 @@ public class GroupService : IGroupService
     /// <returns>The total popularity count resulting of the sum of each popularity of the individual groups.</returns>
     public int GetTotalPopularity()
     {
-        return _groups.Sum(x => x.Popularity);
+        return _gameState.GetGroups().Sum(x => x.Popularity);
     }
 
     public void SetStrength(GroupType groupType, int strength)
     {
         int index = (int)groupType;
 
-        _groups[index].Strength = Math.Clamp(strength, MinPopularityAndStrength, MaxPopularityAndStrength);
+        _gameState.GetGroups()[index].Strength = Math.Clamp(strength, MinPopularityAndStrength, MaxPopularityAndStrength);
     }
 
     public void DecreaseStrength(GroupType groupType)
     {
         int index = (int)groupType;
+        Group[] groups = _gameState.GetGroups();
 
-        if (_groups[index].Strength > MinPopularityAndStrength)
+        if (groups[index].Strength > MinPopularityAndStrength)
         {
-            _groups[index].Strength--;
+            groups[index].Strength--;
         }
     }
 
@@ -190,9 +206,11 @@ public class GroupService : IGroupService
     /// <returns><c>true</c> if the main population of Ritimba hates the player; otherwise, <c>false</c>.</returns>
     public bool DoesMainPopulationHatePlayer()
     {
-        if (_groups[(int)GroupType.Army].Status == GroupStatus.Assassination &&
-            _groups[(int)GroupType.Peasants].Status == GroupStatus.Assassination &&
-            _groups[(int)GroupType.Landowners].Status == GroupStatus.Assassination)
+        Group[] groups = _gameState.GetGroups();
+
+        if (groups[(int)GroupType.Army].Status == GroupStatus.Assassination &&
+            groups[(int)GroupType.Peasants].Status == GroupStatus.Assassination &&
+            groups[(int)GroupType.Landowners].Status == GroupStatus.Assassination)
         {
             return true;
         }
@@ -202,26 +220,30 @@ public class GroupService : IGroupService
 
     public void ApplyPopularityChange(string groupPopularityChanges)
     {
+        Group[] groups = _gameState.GetGroups();
+
         for (int i = 0; i < 8; i++)
         {
             if (groupPopularityChanges[i] != 'M')
             {
-                int popularity = _groups[i].Popularity + groupPopularityChanges[i] - 'M';
+                int popularity = groups[i].Popularity + groupPopularityChanges[i] - 'M';
 
-                _groups[i].Popularity = Math.Clamp(popularity, MinPopularityAndStrength, MaxPopularityAndStrength);
+                groups[i].Popularity = Math.Clamp(popularity, MinPopularityAndStrength, MaxPopularityAndStrength);
             }
         }
     }
 
     public void ApplyStrengthChange(string groupStrengthChanges)
     {
+        Group[] groups = _gameState.GetGroups();
+
         for (int i = 0; i < 6; i++)
         {
             if (groupStrengthChanges[i] != 'M')
             {
-                int strength = _groups[i].Strength + groupStrengthChanges[i] - 'M';
+                int strength = groups[i].Strength + groupStrengthChanges[i] - 'M';
 
-                _groups[i].Strength = Math.Clamp(strength, MinPopularityAndStrength, MaxPopularityAndStrength);
+                groups[i].Strength = Math.Clamp(strength, MinPopularityAndStrength, MaxPopularityAndStrength);
             }
         }
     }
@@ -231,10 +253,12 @@ public class GroupService : IGroupService
     /// </summary>
     public void ResetStatusAndAllies()
     {
+        Group[] groups = _gameState.GetGroups();
+
         for (int i = 0; i < 3; i++)
         {
-            _groups[i].Status = GroupStatus.Default;
-            _groups[i].Ally = null;
+            groups[i].Status = GroupStatus.Default;
+            groups[i].Ally = null;
         }
     }
 }
