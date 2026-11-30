@@ -84,4 +84,45 @@ public class GroupServiceTests
         Assert.AreEqual(GroupStatus.Default, army.Status);
         Assert.IsNull(army.Ally);
     }
+
+    [Test]
+    public void GetGroupNameByIndex_WithValidAndInvalidIndices_BehavesAsExpected()
+    {
+        Assert.AreEqual("The ARMY", _groupService.GetGroupNameByIndex(0));
+        Assert.AreEqual("The AMERICANS", _groupService.GetGroupNameByIndex(7));
+
+        Assert.Throws<System.ArgumentOutOfRangeException>(() => _groupService.GetGroupNameByIndex(-1));
+        Assert.Throws<System.ArgumentOutOfRangeException>(() => _groupService.GetGroupNameByIndex(8));
+    }
+
+    [Test]
+    public void GetGroupById_WithValidAndInvalidIds_BehavesAsExpected()
+    {
+        Assert.AreEqual(GroupType.Army, _groupService.GetGroupById(1).Type);
+        Assert.AreEqual(GroupType.Americans, _groupService.GetGroupById(8).Type);
+
+        Assert.Throws<System.ArgumentOutOfRangeException>(() => _groupService.GetGroupById(0));
+        Assert.Throws<System.ArgumentOutOfRangeException>(() => _groupService.GetGroupById(9));
+    }
+
+    [Test]
+    public void GetGroupTypeByCountry_MapsLenderCountryOrThrowsOnInvalidEnum()
+    {
+        Assert.AreEqual(GroupType.Americans, _groupService.GetGroupTypeByCountry(LenderCountry.America));
+        Assert.AreEqual(GroupType.Russians, _groupService.GetGroupTypeByCountry(LenderCountry.Russia));
+        Assert.Throws<System.ComponentModel.InvalidEnumArgumentException>(() =>
+            _groupService.GetGroupTypeByCountry((LenderCountry)99));
+    }
+
+    [Test]
+    public void DecreaseStrength_DecrementsUntilZeroAndDoesNotGoNegative()
+    {
+        _groupService.SetStrength(GroupType.Army, 1);
+
+        _groupService.DecreaseStrength(GroupType.Army);
+        Assert.AreEqual(0, _groupService.GetStrengthByGroupType(GroupType.Army));
+
+        _groupService.DecreaseStrength(GroupType.Army);
+        Assert.AreEqual(0, _groupService.GetStrengthByGroupType(GroupType.Army));
+    }
 }
