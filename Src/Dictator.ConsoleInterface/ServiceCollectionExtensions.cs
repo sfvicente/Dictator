@@ -77,8 +77,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<IPressAnyKeyOrOptionControl, PressAnyKeyOrOptionControl>()
             .AddScoped<IPressAnyKeyWithYesControl, PressAnyKeyWithYesControl>()
             // Models
-            .AddScoped<IGovernment, Government>()
-            .AddScoped<IRevolution, Dictator.Core.Models.Revolution>()
+            .AddScoped<IGovernment>(sp => sp.GetRequiredService<IGameState>().GetGovernment())
+            .AddScoped<IRevolution>(sp => sp.GetRequiredService<IGameState>().GetRevolution())
             // State & Configuration
             .AddScoped<IGameState, GameState>()
             .AddScoped<IAccountSettings, AccountSettings>()

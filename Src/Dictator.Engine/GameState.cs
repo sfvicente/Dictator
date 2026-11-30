@@ -7,6 +7,8 @@ public interface IGameState
 {
     void Initialise();
     Account GetAccount();
+    IGovernment GetGovernment();
+    IRevolution GetRevolution();
     Group[] GetGroups();
     Audience[] GetAudiences();
     Decision[] GetDecisions();
@@ -22,6 +24,8 @@ public class GameState : IGameState
     private readonly IAccountSettings _accountSettings;
 
     public Account Account { get; set; } = new();
+    public IGovernment Government { get; set; } = new Government();
+    public IRevolution Revolution { get; set; } = new Revolution();
     public Group[] Groups { get; set; } = [];
     public Audience[] Audiences { get; set; } = [];
     public Decision[] Decisions { get; set; } = [];
@@ -48,6 +52,15 @@ public class GameState : IGameState
         Account.MonthlyCosts = _accountSettings.InitialMonthlyCosts;
         Account.HasSwissBankAccount = _accountSettings.HasSwissBankAccount;
         Account.SwissBankAccountBalance = _accountSettings.InitialSwissBankAccountBalance;
+        Government.IsPlayerAlive = true;
+        Government.HasHelicopter = false;
+        Government.Month = 0;
+        Government.PlotBonus = 0;
+        Government.MonthlyRevolutionStrength = 10;
+        Revolution.PlayerAlly = null;
+        Revolution.RevolutionaryGroup = null;
+        Revolution.PlayerStrength = 0;
+        Revolution.RevolutionStrength = 0;
         PlayerStrength = 4;
         MonthlyMinimalPopularityAndStrength = 0;
         HasAmericanLoanBeenGranted = false;
@@ -61,6 +74,16 @@ public class GameState : IGameState
     public Account GetAccount()
     {
         return Account;
+    }
+
+    public IGovernment GetGovernment()
+    {
+        return Government;
+    }
+
+    public IRevolution GetRevolution()
+    {
+        return Revolution;
     }
 
     public Group[] GetGroups()

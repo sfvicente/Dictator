@@ -36,6 +36,9 @@ public class GameStateTests
         Assert.AreEqual(0, _gameState.MonthlyMinimalPopularityAndStrength);
         Assert.IsFalse(_gameState.HasAmericanLoanBeenGranted);
         Assert.IsFalse(_gameState.HasRussianLoanBeenGranted);
+        Assert.IsTrue(_gameState.GetGovernment().IsPlayerAlive);
+        Assert.AreEqual(0, _gameState.GetGovernment().Month);
+        Assert.IsNull(_gameState.GetRevolution().RevolutionaryGroup);
     }
 
     [Test]
