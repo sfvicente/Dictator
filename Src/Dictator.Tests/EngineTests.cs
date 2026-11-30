@@ -120,4 +120,97 @@ public class EngineTests
             a => a.SelectRandomUnusedAudienceRequest(),
             Times.Once);
     }
+
+    [Test]
+    public void AccountAndTreasuryMethods_DelegateToGameStateAndAccountService()
+    {
+        var expectedAccount = new Account { TreasuryBalance = 750 };
+        var expectedTransfer = new SwissBankAccountTransfer { AmountStolen = 375, TreasuryPreviousBalance = 750 };
+        var action = new Audience(GroupType.Army, -5, 0, "MMMMMMMM", "MMMMMM", "Test");
+
+        _gameStateMock.Setup(g => g.GetAccount()).Returns(expectedAccount);
+        _accountServiceMock.Setup(a => a.IsGovernmentBankrupt()).Returns(false);
+        _accountServiceMock.Setup(a => a.TransferToSwissBankAccount()).Returns(expectedTransfer);
+        _accountServiceMock.Setup(a => a.CanAfford(action)).Returns(true);
+
+        Assert.AreSame(expectedAccount, _engine.GetAccount());
+        Assert.IsFalse(_engine.IsGovernmentBankrupt());
+        Assert.AreSame(expectedTransfer, _engine.TransferToSwissBankAccount());
+        Assert.IsTrue(_engine.CanAfford(action));
+
+        _engine.PayMonthlyCosts();
+        _engine.PayFromTreasury(10);
+        _engine.ApplyBankruptcyEffects();
+
+        _accountServiceMock.Verify(a => a.PayMonthlyCosts(), Times.Once);
+        _accountServiceMock.Verify(a => a.PayFromTreasury(10), Times.Once);
+        _accountServiceMock.Verify(a => a.ApplyBankruptcyEffects(), Times.Once);
+    }
+
+    [Test]
+    public void WarAndAssassinationMethods_DelegateToWarAndAssassinationServices()
+    {
+        var warStats = new WarStats { RitimbanStrength = 15, LeftotanStrength = 10 };
+        _assassinationServiceMock.Setup(a => a.ShouldAssassinationAttemptHappen()).Returns((true, GroupType.Peasants));
+        _assassinationServiceMock.Setup(a => a.GetAssassinationGroupName(GroupType.Peasants)).Returns("The PEASANTS");
+        _assassinationServiceMock.Setup(a => a.IsAssassinationSuccessful()).Returns(false);
+        _warServiceMock.Setup(w => w.DoesConflictExist()).Returns(true);
+        _warServiceMock.Setup(w => w.ShouldWarHappen()).Returns(true);
+        _warServiceMock.Setup(w => w.BeginInvasion()).Returns(warStats);
+        _warServiceMock.Setup(w => w.ExecuteWar(warStats)).Returns(true);
+
+        var (shouldHappen, group) = _engine.ShouldAssassinationAttemptHappen();
+        Assert.IsTrue(shouldHappen);
+        Assert.AreEqual(GroupType.Peasants, group);
+        Assert.AreEqual("The PEASANTS", _engine.GetAssassinationGroupName(GroupType.Peasants));
+        Assert.IsFalse(_engine.IsAssassinationSuccessful());
+
+        Assert.IsTrue(_engine.DoesConflictExist());
+        Assert.IsTrue(_engine.ShouldWarHappen());
+        Assert.AreSame(warStats, _engine.BeginInvasion());
+        Assert.IsTrue(_engine.ExecuteWar(warStats));
+
+        _engine.ApplyThreatOfWarEffects();
+        _warServiceMock.Verify(w => w.ApplyThreatOfWarEffects(), Times.Once);
+    }
+
+    [Test]
+    public void RevolutionEscapeAndScoreMethods_DelegateToUnderlyingServices()
+    {
+        var revolutionary = new Revolutionary { RevolutionaryGroupName = "The ARMY", CombinedStrength = 12 };
+        var revState = new RevolutionState { PlayerStrength = 4, RevolutionaryStrength = 12 };
+        var score = new Score { TotalScore = 95 };
+
+        _revolutionServiceMock.Setup(r => r.TryTriggerRevoltGroup()).Returns(true);
+        _revolutionServiceMock.Setup(r => r.GetRevolutionary()).Returns(revolutionary);
+        _revolutionServiceMock.Setup(r => r.GetRevolutionState()).Returns(revState);
+        _revolutionServiceMock.Setup(r => r.DoesRevolutionSucceed()).Returns(false);
+        _escapeServiceMock.Setup(e => e.IsPlayerAbleToEscapeByHelicopter()).Returns(true);
+        _escapeServiceMock.Setup(e => e.IsPlayerAbleToEscapeAfterLosingWar()).Returns(true);
+        _escapeServiceMock.Setup(e => e.DoesGuerrillaCatchPlayerEscaping()).Returns(false);
+        _scoreServiceMock.Setup(s => s.GetCurrentHighScore()).Returns(100);
+        _scoreServiceMock.Setup(s => s.GetCurrentScore()).Returns(score);
+
+        Assert.IsTrue(_engine.TryTriggerRevoltGroup());
+        Assert.AreSame(revolutionary, _engine.GetRevolutionary());
+        Assert.AreSame(revState, _engine.GetRevolutionState());
+        Assert.IsFalse(_engine.DoesRevolutionSucceed());
+        Assert.IsTrue(_engine.IsPlayerAbleToEscapeByHelicopter());
+        Assert.IsTrue(_engine.IsPlayerAbleToEscapeAfterLosingWar());
+        Assert.IsFalse(_engine.DoesGuerrillaCatchPlayerEscaping());
+        Assert.AreEqual(100, _engine.GetHighScore());
+        Assert.AreSame(score, _engine.GetCurrentScore());
+
+        _engine.PunishRevolutionaries();
+        _engine.ApplyRevolutionCrushedEffects();
+        _engine.PurchasedHelicopter();
+        _engine.KillPlayer();
+        _engine.SaveHighScore();
+
+        _revolutionServiceMock.Verify(r => r.PunishRevolutionaries(), Times.Once);
+        _revolutionServiceMock.Verify(r => r.ApplyRevolutionCrushedEffects(), Times.Once);
+        _governmentServiceMock.Verify(g => g.PurchaseHelicopter(), Times.Once);
+        _governmentServiceMock.Verify(g => g.KillPlayer(), Times.Once);
+        _scoreServiceMock.Verify(s => s.SaveHighScore(), Times.Once);
+    }
 }
