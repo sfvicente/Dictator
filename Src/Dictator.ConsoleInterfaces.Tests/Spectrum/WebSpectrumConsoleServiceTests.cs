@@ -1,0 +1,151 @@
+using Dictator.Web;
+using Dictator.Web.Services;
+
+namespace Dictator.ConsoleInterfaces.Tests.Spectrum;
+
+[TestFixture]
+public class WebSpectrumConsoleServiceTests
+{
+    private WebSpectrumConsoleService _console = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _console = new WebSpectrumConsoleService();
+    }
+
+    [Test]
+    public void Constructor_Initializes32By24BufferClearedToBlackAndWhiteWithDarkBlueBorder()
+    {
+        SpectrumCell[,] snapshot = _console.GetBufferSnapshot();
+
+        Assert.That(snapshot.GetLength(0), Is.EqualTo(WebSpectrumConsoleService.Rows));
+        Assert.That(snapshot.GetLength(1), Is.EqualTo(WebSpectrumConsoleService.Columns));
+        Assert.That(_console.BorderColor, Is.EqualTo(ConsoleColor.DarkBlue));
+        Assert.That(_console.IsWaitingForKey, Is.False);
+
+        for (int r = 0; r < WebSpectrumConsoleService.Rows; r++)
+        {
+            for (int c = 0; c < WebSpectrumConsoleService.Columns; c++)
+            {
+                Assert.That(snapshot[r, c], Is.EqualTo(new SpectrumCell(' ', ConsoleColor.Black, ConsoleColor.White, false)));
+            }
+        }
+    }
+
+    [Test]
+    public void Clear_WithCustomCharacterAndColors_PopulatesEntireBufferAndResetsFlashOnClearedCells()
+    {
+        _console.SetFlash(true);
+        _console.WriteAt(5, 5, "X", ConsoleColor.Red, ConsoleColor.Yellow);
+
+        _console.Clear('#', ConsoleColor.Blue, ConsoleColor.Cyan);
+
+        SpectrumCell[,] snapshot = _console.GetBufferSnapshot();
+        Assert.That(snapshot[0, 0], Is.EqualTo(new SpectrumCell('#', ConsoleColor.Blue, ConsoleColor.Cyan, false)));
+        Assert.That(snapshot[4, 4], Is.EqualTo(new SpectrumCell('#', ConsoleColor.Blue, ConsoleColor.Cyan, false)));
+        Assert.That(snapshot[23, 31], Is.EqualTo(new SpectrumCell('#', ConsoleColor.Blue, ConsoleColor.Cyan, false)));
+    }
+
+    [Test]
+    public void WriteAt_UsesOneBasedCoordinatesAndPreservesPreviousColors()
+    {
+        _console.Clear(ConsoleColor.Black, ConsoleColor.White);
+
+        _console.WriteAt(3, 2, "HI", ConsoleColor.Red, ConsoleColor.Yellow);
+        _console.WriteAt(5, 2, "!");
+
+        SpectrumCell[,] snapshot = _console.GetBufferSnapshot();
+        Assert.That(snapshot[1, 2], Is.EqualTo(new SpectrumCell('H', ConsoleColor.Red, ConsoleColor.Yellow, false)));
+        Assert.That(snapshot[1, 3], Is.EqualTo(new SpectrumCell('I', ConsoleColor.Red, ConsoleColor.Yellow, false)));
+        Assert.That(snapshot[1, 4], Is.EqualTo(new SpectrumCell('!', ConsoleColor.Black, ConsoleColor.White, false)));
+    }
+
+    [Test]
+    public void PrintAt_UsesZeroBasedCoordinatesMatchingSpectrumBasic()
+    {
+        _console.PrintAt(0, 0, "A", ConsoleColor.Green, ConsoleColor.Black);
+        _console.PrintAt(23, 31, "Z", ConsoleColor.Magenta, ConsoleColor.White);
+
+        SpectrumCell[,] snapshot = _console.GetBufferSnapshot();
+        Assert.That(snapshot[0, 0], Is.EqualTo(new SpectrumCell('A', ConsoleColor.Green, ConsoleColor.Black, false)));
+        Assert.That(snapshot[23, 31], Is.EqualTo(new SpectrumCell('Z', ConsoleColor.Magenta, ConsoleColor.White, false)));
+    }
+
+    [Test]
+    public void WriteAt_WhenTextExceedsColumn32_WrapsOntoNextRow()
+    {
+        _console.WriteAt(31, 4, "ABCD", ConsoleColor.Black, ConsoleColor.Yellow);
+
+        SpectrumCell[,] snapshot = _console.GetBufferSnapshot();
+        Assert.That(snapshot[3, 30].Character, Is.EqualTo('A'));
+        Assert.That(snapshot[3, 31].Character, Is.EqualTo('B'));
+        Assert.That(snapshot[4, 0].Character, Is.EqualTo('C'));
+        Assert.That(snapshot[4, 1].Character, Is.EqualTo('D'));
+    }
+
+    [Test]
+    public void GetSerializedBuffer_BitPacksCharacterBackgroundForegroundAndFlashCorrectly()
+    {
+        _console.SetFlash(true);
+        _console.PrintAt(1, 2, "Q", ConsoleColor.Red, ConsoleColor.Yellow);
+        _console.SetFlash(false);
+
+        int[] packed = _console.GetSerializedBuffer();
+
+        Assert.That(packed.Length, Is.EqualTo(WebSpectrumConsoleService.Rows * WebSpectrumConsoleService.Columns));
+
+        int cellIndex = (1 * WebSpectrumConsoleService.Columns) + 2;
+        int expected = 'Q'
+            | (((int)ConsoleColor.Red & 0x0F) << 16)
+            | (((int)ConsoleColor.Yellow & 0x0F) << 20)
+            | (1 << 24);
+
+        Assert.That(packed[cellIndex], Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void SetBorderColor_UpdatesBorderColorAndRaisesOnScreenUpdated()
+    {
+        int updateCount = 0;
+        _console.OnScreenUpdated += () => updateCount++;
+
+        _console.SetBorderColor(ConsoleColor.Red);
+
+        Assert.That(_console.BorderColor, Is.EqualTo(ConsoleColor.Red));
+        Assert.That(updateCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task WaitForKeyAsync_WhenKeyAlreadyQueued_ReturnsImmediatelyWithoutEnteringWaitingState()
+    {
+        var waitingStates = new List<bool>();
+        _console.OnWaitingForKeyChanged += state => waitingStates.Add(state);
+
+        _console.SubmitKey(ConsoleKey.Y);
+        ConsoleKey key = await _console.WaitForKeyAsync();
+
+        Assert.That(key, Is.EqualTo(ConsoleKey.Y));
+        Assert.That(_console.IsWaitingForKey, Is.False);
+        Assert.That(waitingStates, Is.Empty);
+    }
+
+    [Test]
+    public async Task WaitForKeyAsync_WhenQueueEmpty_EntersWaitingStateUntilKeySubmitted()
+    {
+        var waitingStates = new List<bool>();
+        _console.OnWaitingForKeyChanged += state => waitingStates.Add(state);
+
+        Task<ConsoleKey> waitTask = _console.WaitForKeyAsync();
+
+        Assert.That(_console.IsWaitingForKey, Is.True);
+        Assert.That(waitTask.IsCompleted, Is.False);
+
+        _console.SubmitKey(ConsoleKey.D4);
+        ConsoleKey key = await waitTask;
+
+        Assert.That(key, Is.EqualTo(ConsoleKey.D4));
+        Assert.That(_console.IsWaitingForKey, Is.False);
+        Assert.That(waitingStates, Is.EqualTo(new[] { true, false }));
+    }
+}

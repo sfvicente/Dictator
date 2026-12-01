@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Dictator.ConsoleInterface\Dictator.ConsoleInterface.csproj" />
+    <ProjectReference Include="..\Dictator.Web\Dictator.Web.csproj" />
   </ItemGroup>
 
 </Project>
