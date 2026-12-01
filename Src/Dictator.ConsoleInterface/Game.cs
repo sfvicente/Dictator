@@ -30,48 +30,56 @@ public class Game
 
         while (true)
         {
-            _engine.Initialise();
-            _userInterface.DisplayIntroScreen();
-            _userInterface.DisplayTitleScreen();
-            DisplayWelcomeScreen();
-            DisplayAccountDetails();
-            DisplayPoliceReportScreen();
+            PlaySingleGame();
+        }
+    }
 
-            while (true)
+    /// <summary>
+    ///     Executes a single playthrough from engine initialisation until game over.
+    /// </summary>
+    public void PlaySingleGame()
+    {
+        _engine.Initialise();
+        _userInterface.DisplayIntroScreen();
+        _userInterface.DisplayTitleScreen();
+        DisplayWelcomeScreen();
+        DisplayAccountDetails();
+        DisplayPoliceReportScreen();
+
+        while (true)
+        {
+            _engine.SetMonthlyMinimalPopularityAndStrength();
+            _engine.SetMonthlyRevolutionStrength();
+            AdvanceAndDisplayCurrentMonth();
+            _engine.Plot();
+            ProcessTreasuryMonthlyCosts();
+            TriggerAndHandleAudienceRequest();
+            _engine.Plot();
+
+            if (TryProcessAssassinationAttempt() || TryProcessConflict())
             {
-                _engine.SetMonthlyMinimalPopularityAndStrength();
-                _engine.SetMonthlyRevolutionStrength();
-                AdvanceAndDisplayCurrentMonth();
-                _engine.Plot();
-                ProcessTreasuryMonthlyCosts();
-                TriggerAndHandleAudienceRequest();
-                _engine.Plot();
+                ProcessEnd();
+                break;
+            }
 
-                if (TryProcessAssassinationAttempt() || TryProcessConflict())
+            _engine.Plot();
+            ProcessPoliceReport();
+            HandlePresidentialDecision();
+            ProcessPoliceReport();
+
+            if (_engine.ShouldNewsHappen())
+            {
+                ExecuteRandomNewsflash();
+                _engine.Plot();
+                ProcessPoliceReport();
+            }
+
+            if (TryTriggerRevolution())
+            {
+                if (TryProcessGovernmentOverthrown())
                 {
                     ProcessEnd();
                     break;
-                }
-
-                _engine.Plot();
-                ProcessPoliceReport();
-                HandlePresidentialDecision();
-                ProcessPoliceReport();
-                
-                if(_engine.ShouldNewsHappen())
-                {
-                    ExecuteRandomNewsflash();
-                    _engine.Plot();
-                    ProcessPoliceReport();
-                }
-
-                if (TryTriggerRevolution())
-                {
-                    if (TryProcessGovernmentOverthrown())
-                    {
-                        ProcessEnd();
-                        break;
-                    }
                 }
             }
         }
