@@ -97,4 +97,54 @@ public class ReportServiceTests
         // Assert
         Assert.IsTrue(result);
     }
+
+    [TestCase(4, 4)]
+    [TestCase(2, 4)]
+    public void IsPlayerPopularWithSecretPolice_ReturnsFalseWhenAtOrBelowMinimalThreshold(int popularity, int minimalThreshold)
+    {
+        // Arrange
+        _mockGroupService.Setup(x => x.GetPopularityByGroupType(GroupType.SecretPolice)).Returns(popularity);
+        _mockPopularityService.Setup(x => x.GetMonthlyMinimalPopularityAndStrength()).Returns(minimalThreshold);
+
+        // Act
+        bool result = _reportService.IsPlayerPopularWithSecretPolice();
+
+        // Assert
+        Assert.IsFalse(result);
+    }
+
+    [TestCase(4, 4)]
+    [TestCase(1, 4)]
+    public void HasPoliceEnoughStrength_ReturnsFalseWhenAtOrBelowMinimalThreshold(int strength, int minimalThreshold)
+    {
+        // Arrange
+        _mockGroupService.Setup(x => x.GetStrengthByGroupType(GroupType.SecretPolice)).Returns(strength);
+        _mockPopularityService.Setup(x => x.GetMonthlyMinimalPopularityAndStrength()).Returns(minimalThreshold);
+
+        // Act
+        bool result = _reportService.HasPoliceEnoughStrength();
+
+        // Assert
+        Assert.IsFalse(result);
+    }
+
+    [Test]
+    public void RequestPoliceReport_WhenTreasuryDepletedAndPoliceUnpopularAndWeak_ReturnsFalseFlags()
+    {
+        // Arrange
+        _mockAccountService.Setup(x => x.GetTreasuryBalance()).Returns(0);
+        _mockGroupService.Setup(x => x.GetPopularityByGroupType(GroupType.SecretPolice)).Returns(3);
+        _mockGroupService.Setup(x => x.GetStrengthByGroupType(GroupType.SecretPolice)).Returns(2);
+        _mockPopularityService.Setup(x => x.GetMonthlyMinimalPopularityAndStrength()).Returns(4);
+
+        // Act
+        PoliceReportRequest result = _reportService.RequestPoliceReport();
+
+        // Assert
+        Assert.IsFalse(result.HasEnoughBalance);
+        Assert.IsFalse(result.IsPlayerPopularWithSecretPolice);
+        Assert.IsFalse(result.HasPoliceEnoughStrength);
+        Assert.AreEqual(3, result.PolicePopularity);
+        Assert.AreEqual(2, result.PoliceStrength);
+    }
 }

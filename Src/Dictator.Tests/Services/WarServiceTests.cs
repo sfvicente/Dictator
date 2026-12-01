@@ -84,6 +84,38 @@ public class WarServiceTests
     }
 
     [Test]
+    public void ExecuteWar_WhenRitimbanStrengthIsLessThanModifiedLeftotanStrength_ReturnsFalse()
+    {
+        // Arrange
+        var warStats = new WarStats { RitimbanStrength = 10, LeftotanStrength = 15 };
+        _randomMock
+            .Setup(r => r.Next(3))
+            .Returns(1);
+
+        // Act
+        bool result = _warService.ExecuteWar(warStats);
+
+        // Assert
+        Assert.IsFalse(result);
+    }
+
+    [Test]
+    public void ExecuteWar_WhenRitimbanStrengthEqualsModifiedLeftotanStrength_ReturnsFalse()
+    {
+        // Arrange
+        var warStats = new WarStats { RitimbanStrength = 12, LeftotanStrength = 11 };
+        _randomMock
+            .Setup(r => r.Next(3))
+            .Returns(2);
+
+        // Act
+        bool result = _warService.ExecuteWar(warStats);
+
+        // Assert
+        Assert.IsFalse(result);
+    }
+
+    [Test]
     public void DoesConflictExist_WhenLeftotansAreWeak_ReturnsFalse()
     {
         // Arrange
@@ -113,6 +145,29 @@ public class WarServiceTests
 
         // Assert
         Assert.IsFalse(result);
+    }
+
+    [TestCase(3, 6, 4)]
+    [TestCase(4, 4, 4)]
+    public void DoesConflictExist_WhenLeftotansAreUnpopularAndStrongEnough_ReturnsTrue(
+        int popularity,
+        int strength,
+        int minimalThreshold)
+    {
+        // Arrange
+        var leftotoGroup = new Group(GroupType.Leftotans, popularity, strength, string.Empty, string.Empty);
+        _groupServiceMock
+            .Setup(g => g.GetGroupByType(GroupType.Leftotans))
+            .Returns(leftotoGroup);
+        _statsServiceMock
+            .Setup(s => s.GetMonthlyMinimalPopularityAndStrength())
+            .Returns(minimalThreshold);
+
+        // Act
+        bool result = _warService.DoesConflictExist();
+
+        // Assert
+        Assert.IsTrue(result);
     }
 
     [Test]
