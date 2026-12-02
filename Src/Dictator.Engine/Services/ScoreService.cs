@@ -45,13 +45,14 @@ public class ScoreService : IScoreService
     /// <returns>The current score.</returns>
     public Score GetCurrentScore()
     {
+        bool isPlayerAlive = _governmentService.IsPlayerAlive();
         int totalPopularity = _groupService.GetTotalPopularity();
         int monthsInOffice = _governmentService.GetMonth();
         int pointsForMonthsInOffice = monthsInOffice * 3;
         int moneyGrabbed = _accountService.GetSwissBankAccountBalance();
-        int pointsForMoneyGrabbing = moneyGrabbed / 10;
+        int pointsForMoneyGrabbing = isPlayerAlive ? moneyGrabbed / 10 : 0;
         int highestScore = _governmentService.GetLastScore();
-        int pointsForStayingAlive = _governmentService.IsPlayerAlive() ? 10 : 0;
+        int pointsForStayingAlive = isPlayerAlive ? 10 : 0;
         int totalScore = totalPopularity + pointsForMonthsInOffice + pointsForMoneyGrabbing + pointsForStayingAlive;
 
         Score score = new()

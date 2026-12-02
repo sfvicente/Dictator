@@ -46,6 +46,29 @@ public class ScoreServiceTests
     }
 
     [Test]
+    public void GetCurrentScore_WhenPlayerIsDead_DoesNotAwardStayingAliveOrMoneyGrabbingPoints()
+    {
+        // Arrange
+        _groupServiceMock.Setup(g => g.GetTotalPopularity()).Returns(20);
+        _governmentServiceMock.Setup(g => g.GetMonth()).Returns(5);
+        _accountServiceMock.Setup(a => a.GetSwissBankAccountBalance()).Returns(300);
+        _governmentServiceMock.Setup(g => g.GetLastScore()).Returns(80);
+        _governmentServiceMock.Setup(g => g.IsPlayerAlive()).Returns(false);
+
+        // Act
+        Score score = _scoreService.GetCurrentScore();
+
+        // Assert
+        Assert.AreEqual(20, score.TotalPopularity);
+        Assert.AreEqual(5, score.MonthsInOffice);
+        Assert.AreEqual(15, score.PointsForMonthsInOffice);
+        Assert.AreEqual(300, score.MoneyGrabbed);
+        Assert.AreEqual(0, score.PointsForMoneyGrabbing);
+        Assert.AreEqual(0, score.PointsForStayingAlive);
+        Assert.AreEqual(35, score.TotalScore);
+    }
+
+    [Test]
     public void GetCurrentHighScore_ShouldReturnLastScoreFromGovernmentService()
     {
         // Arrange
