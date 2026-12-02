@@ -23,7 +23,7 @@ public static class ServiceCollectionExtensions
     {
         return services
             // Main
-            .AddSingleton<Game>()
+            .AddScoped<Game>()
             .AddScoped<IEngine, Engine>()
             .AddScoped<IUserInterface, UserInterface>()
             // Screens

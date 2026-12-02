@@ -9,7 +9,8 @@ class Program
     static void Main(string[] args)
     {
         using IHost host = CreateHostBuilder(args).Build();
-        Game game = host.Services.GetRequiredService<Game>();
+        using IServiceScope scope = host.Services.CreateScope();
+        Game game = scope.ServiceProvider.GetRequiredService<Game>();
 
         game.Start();
     }
