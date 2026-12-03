@@ -1,4 +1,4 @@
-﻿using Dictator.Core.Models;
+using Dictator.Core.Models;
 using Dictator.Core.Services;
 
 namespace Dictator.Core.Tests.Services;
@@ -9,6 +9,7 @@ public class ScoreServiceTests
     private Mock<IGroupService> _groupServiceMock;
     private Mock<IGovernmentService> _governmentServiceMock;
     private Mock<IAccountService> _accountServiceMock;
+    private Mock<IHighScoreStore> _highScoreStoreMock;
     private ScoreService _scoreService;
 
     [SetUp]
@@ -17,8 +18,13 @@ public class ScoreServiceTests
         _groupServiceMock = new Mock<IGroupService>();
         _governmentServiceMock = new Mock<IGovernmentService>();
         _accountServiceMock = new Mock<IAccountService>();
+        _highScoreStoreMock = new Mock<IHighScoreStore>();
 
-        _scoreService = new ScoreService(_accountServiceMock.Object, _groupServiceMock.Object, _governmentServiceMock.Object);
+        _scoreService = new ScoreService(
+            _accountServiceMock.Object,
+            _groupServiceMock.Object,
+            _governmentServiceMock.Object,
+            _highScoreStoreMock.Object);
     }
 
     [Test]
@@ -98,6 +104,7 @@ public class ScoreServiceTests
         // Assert
         int expectedNewHighScore = 100 + (10 * 3) + (500 / 10) + 10;
         _governmentServiceMock.Verify(g => g.SetHighScore(expectedNewHighScore), Times.Once);
+        _highScoreStoreMock.Verify(s => s.SaveHighScore(expectedNewHighScore), Times.Once);
     }
 
     [Test]
@@ -115,5 +122,20 @@ public class ScoreServiceTests
 
         // Assert
         _governmentServiceMock.Verify(g => g.SetHighScore(It.IsAny<int>()), Times.Never);
+        _highScoreStoreMock.Verify(s => s.SaveHighScore(It.IsAny<int>()), Times.Never);
+    }
+
+    [Test]
+    public void GetCurrentHighScore_WhenPersistedStoreScoreExceedsSessionScore_ReturnsPersistedScore()
+    {
+        // Arrange
+        _governmentServiceMock.Setup(g => g.GetLastScore()).Returns(0);
+        _highScoreStoreMock.Setup(s => s.LoadHighScore()).Returns(310);
+
+        // Act
+        int highScore = _scoreService.GetCurrentHighScore();
+
+        // Assert
+        Assert.AreEqual(310, highScore);
     }
 }

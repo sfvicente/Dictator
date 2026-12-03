@@ -1,0 +1,73 @@
+using System;
+using System.IO;
+using Dictator.Core.Services;
+
+namespace Dictator.Core.Tests.Services;
+
+[TestFixture]
+public class HighScoreStoreTests
+{
+    private string _tempDirectory;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _tempDirectory = Path.Combine(Path.GetTempPath(), "DictatorTests_" + Guid.NewGuid().ToString("N"));
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        if (Directory.Exists(_tempDirectory))
+        {
+            Directory.Delete(_tempDirectory, recursive: true);
+        }
+    }
+
+    [Test]
+    public void InMemoryHighScoreStore_SavesOnlyHigherScores()
+    {
+        var store = new InMemoryHighScoreStore();
+
+        Assert.AreEqual(0, store.LoadHighScore());
+
+        store.SaveHighScore(120);
+        Assert.AreEqual(120, store.LoadHighScore());
+
+        store.SaveHighScore(80);
+        Assert.AreEqual(120, store.LoadHighScore());
+    }
+
+    [Test]
+    public void FileHighScoreStore_WhenFileDoesNotExist_ReturnsZero()
+    {
+        string filePath = Path.Combine(_tempDirectory, "nested", "highscore.txt");
+        var store = new FileHighScoreStore(filePath);
+
+        Assert.AreEqual(0, store.LoadHighScore());
+    }
+
+    [Test]
+    public void FileHighScoreStore_SaveAndLoadAcrossInstances_PersistsHighScore()
+    {
+        string filePath = Path.Combine(_tempDirectory, "nested", "highscore.txt");
+        var writerStore = new FileHighScoreStore(filePath);
+
+        writerStore.SaveHighScore(275);
+
+        var readerStore = new FileHighScoreStore(filePath);
+        Assert.AreEqual(275, readerStore.LoadHighScore());
+    }
+
+    [Test]
+    public void FileHighScoreStore_WhenFileContainsMalformedText_ReturnsZero()
+    {
+        Directory.CreateDirectory(_tempDirectory);
+        string filePath = Path.Combine(_tempDirectory, "highscore.txt");
+        File.WriteAllText(filePath, "not-a-number");
+
+        var store = new FileHighScoreStore(filePath);
+
+        Assert.AreEqual(0, store.LoadHighScore());
+    }
+}

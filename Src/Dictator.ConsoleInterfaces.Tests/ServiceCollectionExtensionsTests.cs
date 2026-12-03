@@ -1,6 +1,7 @@
 using Dictator.ConsoleInterface;
 using Dictator.Core;
 using Dictator.Core.Models;
+using Dictator.Core.Services;
 using Dictator.Web.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -72,5 +73,27 @@ public class ServiceCollectionExtensionsTests
         Assert.That(state1, Is.Not.SameAs(state2));
         Assert.That(gov1, Is.SameAs(state1.GetGovernment()));
         Assert.That(rev1, Is.SameAs(state1.GetRevolution()));
+    }
+
+    [Test]
+    public void AddDictatorGame_WithConsoleFileHighScoreStoreOverride_ResolvesCleanlyUnderStrictValidation()
+    {
+        var services = new ServiceCollection();
+        services.AddDictatorGame();
+        services.AddSingleton<IHighScoreStore>(_ => new FileHighScoreStore());
+        services.AddScoped<IConsoleService, ConsoleService>();
+
+        using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateScopes = true,
+            ValidateOnBuild = true
+        });
+
+        using IServiceScope scope = provider.CreateScope();
+        IHighScoreStore store = scope.ServiceProvider.GetRequiredService<IHighScoreStore>();
+        Game game = scope.ServiceProvider.GetRequiredService<Game>();
+
+        Assert.That(store, Is.TypeOf<FileHighScoreStore>());
+        Assert.That(game, Is.Not.Null);
     }
 }

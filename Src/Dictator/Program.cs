@@ -1,4 +1,5 @@
 using Dictator.ConsoleInterface;
+using Dictator.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -23,6 +24,7 @@ class Program
     static IHostBuilder CreateHostBuilder(string[] args) =>
         Host.CreateDefaultBuilder(args).ConfigureServices((_, services) => services
             .AddDictatorGame()
+            .AddSingleton<IHighScoreStore>(_ => new FileHighScoreStore())
             .AddScoped<IConsoleService, ConsoleService>()
         );
 }

@@ -1,4 +1,5 @@
-﻿using Dictator.Core.Models;
+using System;
+using Dictator.Core.Models;
 
 namespace Dictator.Core.Services;
 
@@ -23,20 +24,30 @@ public class ScoreService : IScoreService
     private readonly IGroupService _groupService;
     private readonly IGovernmentService _governmentService;
     private readonly IAccountService _accountService;
+    private readonly IHighScoreStore _highScoreStore;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="ScoreService"/> class from a <see cref="IAccountService"/>,
     ///     a <see cref="IGroupService"/> and a <see cref="IGovernmentService"/> components.
     /// </summary>
-    /// <param name="accountService">The service used to provide functionality related to the treasury and associated costs and
-    /// the Swiss bank account.</param>
-    /// <param name="groupService">The service used to provide functionality related to the groups or factions.</param>
-    /// <param name="governmentService">The service used to provide functionality related to the government settings and operations.</param>
     public ScoreService(IAccountService accountService, IGroupService groupService, IGovernmentService governmentService)
+        : this(accountService, groupService, governmentService, new InMemoryHighScoreStore())
+    {
+    }
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="ScoreService"/> class with persistent high-score storage.
+    /// </summary>
+    public ScoreService(
+        IAccountService accountService,
+        IGroupService groupService,
+        IGovernmentService governmentService,
+        IHighScoreStore highScoreStore)
     {
         _groupService = groupService;
         _governmentService = governmentService;
         _accountService = accountService;
+        _highScoreStore = highScoreStore;
     }
 
     /// <summary>
@@ -51,7 +62,7 @@ public class ScoreService : IScoreService
         int pointsForMonthsInOffice = monthsInOffice * 3;
         int moneyGrabbed = _accountService.GetSwissBankAccountBalance();
         int pointsForMoneyGrabbing = isPlayerAlive ? moneyGrabbed / 10 : 0;
-        int highestScore = _governmentService.GetLastScore();
+        int highestScore = GetCurrentHighScore();
         int pointsForStayingAlive = isPlayerAlive ? 10 : 0;
         int totalScore = totalPopularity + pointsForMonthsInOffice + pointsForMoneyGrabbing + pointsForStayingAlive;
 
@@ -78,9 +89,10 @@ public class ScoreService : IScoreService
         Score score = GetCurrentScore();
         int highestScore = GetCurrentHighScore();
 
-        if(score.TotalScore > highestScore)
+        if (score.TotalScore > highestScore)
         {
             _governmentService.SetHighScore(score.TotalScore);
+            _highScoreStore.SaveHighScore(score.TotalScore);
         }
     }
 
@@ -90,8 +102,9 @@ public class ScoreService : IScoreService
     /// <returns>The current high score.</returns>
     public int GetCurrentHighScore()
     {
-        int highestScore = _governmentService.GetLastScore();
+        int governmentHighScore = _governmentService.GetLastScore();
+        int storedHighScore = _highScoreStore.LoadHighScore();
 
-        return highestScore;
+        return Math.Max(governmentHighScore, storedHighScore);
     }
 }

@@ -92,6 +92,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<INewsService, NewsService>()
             .AddScoped<IAudienceService, AudienceService>()
             .AddScoped<IPlotService, PlotService>()
+            .AddScoped<IHighScoreStore, InMemoryHighScoreStore>()
             .AddScoped<IScoreService, ScoreService>()
             .AddScoped<IRevolutionService, RevolutionService>()
             .AddScoped<IEscapeService, EscapeService>()
