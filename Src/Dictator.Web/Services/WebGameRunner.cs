@@ -31,66 +31,71 @@ public class WebGameRunner
 
         while (!cancellationToken.IsCancellationRequested)
         {
-            _engine.Initialise();
+            await PlaySingleGameAsync(cancellationToken);
+        }
+    }
 
-            _userInterface.DisplayIntroScreen();
+    public async Task PlaySingleGameAsync(CancellationToken cancellationToken = default)
+    {
+        _engine.Initialise();
+
+        _userInterface.DisplayIntroScreen();
+        await _console.WaitForKeyAsync();
+
+        _userInterface.DisplayTitleScreen();
+        await PlayEffectSafeAsync("startAnthem", isDirectMethod: true);
+        await _console.WaitForKeyAsync();
+        await PlayEffectSafeAsync("stopAnthem", isDirectMethod: true);
+
+        int storedHighScore = await GetStoredHighScoreAsync();
+        int engineHighScore = Math.Max(_engine.GetHighScore(), storedHighScore);
+        _userInterface.DisplayWelcomeScreen(engineHighScore);
+        await _console.WaitForKeyAsync();
+
+        _userInterface.DisplayAccountScreen(_engine.GetAccount());
+        await _console.WaitForKeyAsync();
+
+        _userInterface.DisplayPoliceReportScreen(_engine.GetPoliceReport());
+        await _console.WaitForKeyAsync();
+
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            _engine.SetMonthlyMinimalPopularityAndStrength();
+            _engine.SetMonthlyRevolutionStrength();
+
+            _engine.AdvanceMonth();
+            _userInterface.DisplayMonthScreen(_engine.GetMonth());
             await _console.WaitForKeyAsync();
 
-            _userInterface.DisplayTitleScreen();
-            await PlayEffectSafeAsync("startAnthem", isDirectMethod: true);
-            await _console.WaitForKeyAsync();
-            await PlayEffectSafeAsync("stopAnthem", isDirectMethod: true);
+            _engine.Plot();
+            await ProcessTreasuryMonthlyCostsAsync();
+            await TriggerAndHandleAudienceRequestAsync();
+            _engine.Plot();
 
-            int storedHighScore = await GetStoredHighScoreAsync();
-            int engineHighScore = Math.Max(_engine.GetHighScore(), storedHighScore);
-            _userInterface.DisplayWelcomeScreen(engineHighScore);
-            await _console.WaitForKeyAsync();
-
-            _userInterface.DisplayAccountScreen(_engine.GetAccount());
-            await _console.WaitForKeyAsync();
-
-            _userInterface.DisplayPoliceReportScreen(_engine.GetPoliceReport());
-            await _console.WaitForKeyAsync();
-
-            while (!cancellationToken.IsCancellationRequested)
+            if (await TryProcessAssassinationAttemptAsync() || await TryProcessConflictAsync())
             {
-                _engine.SetMonthlyMinimalPopularityAndStrength();
-                _engine.SetMonthlyRevolutionStrength();
+                await ProcessEndAsync();
+                break;
+            }
 
-                _engine.AdvanceMonth();
-                _userInterface.DisplayMonthScreen(_engine.GetMonth());
-                await _console.WaitForKeyAsync();
+            _engine.Plot();
+            await ProcessPoliceReportAsync();
+            await HandlePresidentialDecisionAsync();
+            await ProcessPoliceReportAsync();
 
+            if (_engine.ShouldNewsHappen())
+            {
+                await ExecuteRandomNewsflashAsync();
                 _engine.Plot();
-                await ProcessTreasuryMonthlyCostsAsync();
-                await TriggerAndHandleAudienceRequestAsync();
-                _engine.Plot();
+                await ProcessPoliceReportAsync();
+            }
 
-                if (await TryProcessAssassinationAttemptAsync() || await TryProcessConflictAsync())
+            if (_engine.TryTriggerRevoltGroup())
+            {
+                if (await TryProcessGovernmentOverthrownAsync())
                 {
                     await ProcessEndAsync();
                     break;
-                }
-
-                _engine.Plot();
-                await ProcessPoliceReportAsync();
-                await HandlePresidentialDecisionAsync();
-                await ProcessPoliceReportAsync();
-
-                if (_engine.ShouldNewsHappen())
-                {
-                    await ExecuteRandomNewsflashAsync();
-                    _engine.Plot();
-                    await ProcessPoliceReportAsync();
-                }
-
-                if (_engine.TryTriggerRevoltGroup())
-                {
-                    if (await TryProcessGovernmentOverthrownAsync())
-                    {
-                        await ProcessEndAsync();
-                        break;
-                    }
                 }
             }
         }
