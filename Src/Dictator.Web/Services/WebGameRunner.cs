@@ -540,10 +540,7 @@ public class WebGameRunner
         await SaveStoredHighScoreAsync(Math.Max(score.TotalScore, score.HighestScore));
 
         // Line 3090-3092: Show FINAL Police Report after the rating screen
-        _userInterface.DisplayPoliceReportScreen(_engine.GetPoliceReport());
-        _console.SetFlash(true);
-        _console.WriteAt(15, 2, "FINAL", ConsoleColor.Black, ConsoleColor.White);
-        _console.SetFlash(false);
+        _userInterface.DisplayFinalPoliceReportScreen(_engine.GetPoliceReport());
         await _console.WaitForKeyAsync();
     }
 

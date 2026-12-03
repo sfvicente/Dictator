@@ -208,6 +208,7 @@ public class UserInterfaceTests
     {
         var revState = new RevolutionState { PlayerStrength = 4 };
         var score = new Score();
+        var finalReport = new PoliceReport { Month = 6, Groups = Array.AsReadOnly(Array.Empty<Group>()) };
 
         _userInterface.DisplayAssassinationAttempt("The ARMY");
         _userInterface.DisplayAssassinationFailedScreen();
@@ -219,6 +220,7 @@ public class UserInterfaceTests
         _userInterface.DisplayWarLostScreen();
         _userInterface.DisplayHelicopterEscapeScreen();
         _userInterface.DisplayEndScreen(score);
+        _userInterface.DisplayFinalPoliceReportScreen(finalReport);
 
         _assassinationScreenMock.Verify(s => s.Show("The ARMY"), Times.Once);
         _assassinationFailedScreenMock.Verify(s => s.Show(), Times.Once);
@@ -230,5 +232,6 @@ public class UserInterfaceTests
         _warLostScreenMock.Verify(s => s.Show(), Times.Once);
         _helicopterEscapeScreenMock.Verify(s => s.Show(), Times.Once);
         _endScreenMock.Verify(s => s.Show(score), Times.Once);
+        _policeReportScreenMock.Verify(s => s.ShowFinal(finalReport), Times.Once);
     }
 }

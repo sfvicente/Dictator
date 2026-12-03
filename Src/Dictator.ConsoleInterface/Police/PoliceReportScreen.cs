@@ -8,6 +8,7 @@ namespace Dictator.ConsoleInterface.Police;
 public interface IPoliceReportScreen
 {
     public void Show(PoliceReport policeReport);
+    public void ShowFinal(PoliceReport policeReport);
 }
 
 /// <summary>
@@ -30,19 +31,35 @@ public class PoliceReportScreen : BaseScreen, IPoliceReportScreen
 
     public void Show(PoliceReport policeReport)
     {
+        RenderReport(policeReport, isFinal: false);
+    }
+
+    public void ShowFinal(PoliceReport policeReport)
+    {
+        RenderReport(policeReport, isFinal: true);
+    }
+
+    private void RenderReport(PoliceReport policeReport, bool isFinal)
+    {
         _consoleService.SetBorderColor(ConsoleColor.Black);
         _consoleService.SetBackgroundColor(ConsoleColor.Black);
         _consoleService.SetForegroundColor(ConsoleColor.White);
         _consoleService.Clear();
-        DisplayHeaders(policeReport.Month);
+        DisplayHeaders(policeReport.Month, isFinal);
         DisplayGroupStats(policeReport.Groups.ToArray());
         DisplayGovernmentStats(policeReport.PlayerStrength, policeReport.MonthlyRevolutionStrength);
         _pressAnyKeyControl.Show(ConsoleColor.DarkBlue);
     }
 
-    private void DisplayHeaders(int month)
+    private void DisplayHeaders(int month, bool isFinal)
     {
         _consoleService.WriteAt(1, 1, $"MONTH {month}                       ");
+        if (isFinal)
+        {
+            _consoleService.SetFlash(true);
+            _consoleService.WriteAt(15, 2, "FINAL", ConsoleColor.Black, ConsoleColor.White);
+            _consoleService.SetFlash(false);
+        }
         _consoleService.SetFlash(true);
         _consoleService.WriteAt(1, 4, "        ", ConsoleColor.Black, ConsoleColor.DarkBlue);
         _consoleService.SetFlash(false);

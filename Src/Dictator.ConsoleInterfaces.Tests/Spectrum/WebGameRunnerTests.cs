@@ -1,7 +1,6 @@
 using Dictator.ConsoleInterface;
 using Dictator.Core;
 using Dictator.Core.Models;
-using Dictator.Web;
 using Dictator.Web.Services;
 using Microsoft.JSInterop;
 using Microsoft.JSInterop.Infrastructure;
@@ -109,9 +108,7 @@ public class WebGameRunnerTests
             "spectrumDisplay.setHighScore",
             It.Is<object?[]?>(args => args != null && args.Length == 1 && (int)args[0]! == 400)), Times.Once);
 
-        SpectrumCell[,] snapshot = _console.GetBufferSnapshot();
-        Assert.That(snapshot[1, 14], Is.EqualTo(new SpectrumCell('F', ConsoleColor.Black, ConsoleColor.White, true)));
-        Assert.That(snapshot[1, 18], Is.EqualTo(new SpectrumCell('L', ConsoleColor.Black, ConsoleColor.White, true)));
+        _uiMock.Verify(u => u.DisplayFinalPoliceReportScreen(It.IsAny<PoliceReport>()), Times.Once);
     }
 
     [Test]

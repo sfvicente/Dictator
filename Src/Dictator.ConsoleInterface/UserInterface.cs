@@ -24,6 +24,7 @@ public interface IUserInterface
     void DisplayAccountScreen(Account account);
     DialogResult DisplayPoliceReportRequestDialog(PoliceReportRequest policeReportRequest);
     void DisplayPoliceReportScreen(PoliceReport policeReport);
+    void DisplayFinalPoliceReportScreen(PoliceReport policeReport);
     void DisplayAudienceScreen(Audience audience);
     DialogResult DisplayAudienceDecisionDialog(Audience audience);
     void DisplayAudienceInsufficientFundsScreen();
@@ -215,6 +216,8 @@ public class UserInterface : IUserInterface
     public DialogResult DisplayPoliceReportRequestDialog(PoliceReportRequest policeReportRequest) => _policeReportRequestScreen.Show(policeReportRequest);
 
     public void DisplayPoliceReportScreen(PoliceReport policeReport) => _policeReportScreen.Show(policeReport);
+
+    public void DisplayFinalPoliceReportScreen(PoliceReport policeReport) => _policeReportScreen.ShowFinal(policeReport);
 
     public void DisplayAudienceScreen(Audience audience) => _audienceScreen.Show(audience);
 

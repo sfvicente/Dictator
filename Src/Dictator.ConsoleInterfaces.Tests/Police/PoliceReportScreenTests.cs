@@ -50,9 +50,31 @@ public class PoliceReportScreenTests
         // Assert
         _consoleServiceMock.Verify(cs => cs.SetBorderColor(ConsoleColor.Black), Times.Once);
         _consoleServiceMock.Verify(cs => cs.Clear(), Times.Once);
+        _consoleServiceMock.Verify(cs => cs.WriteAt(15, 2, "FINAL", ConsoleColor.Black, ConsoleColor.White), Times.Never);
         _consoleServiceMock.Verify(cs => cs.WriteAt(9, 4, " POLICE  REPORT ", ConsoleColor.White, ConsoleColor.Black), Times.Once);
         _consoleServiceMock.Verify(cs => cs.Write("4", ConsoleColor.White, ConsoleColor.Black), Times.Once); // Guerillas ally ID (index 3 + 1 = 4)
         _consoleServiceMock.Verify(cs => cs.Write("A", ConsoleColor.White, ConsoleColor.Black), Times.Once); // Peasination status A
+        _pressAnyKeyControlMock.Verify(p => p.Show(ConsoleColor.DarkBlue), Times.Once);
+    }
+
+    [Test]
+    public void ShowFinal_DisplaysFlashingFinalHeaderAndWaitsForKey()
+    {
+        // Arrange
+        var report = new PoliceReport
+        {
+            Month = 12,
+            PlayerStrength = 2,
+            MonthlyRevolutionStrength = 11,
+            Groups = Array.AsReadOnly(Array.Empty<Group>())
+        };
+
+        // Act
+        _policeReportScreen.ShowFinal(report);
+
+        // Assert
+        _consoleServiceMock.Verify(cs => cs.WriteAt(15, 2, "FINAL", ConsoleColor.Black, ConsoleColor.White), Times.Once);
+        _consoleServiceMock.Verify(cs => cs.WriteAt(9, 4, " POLICE  REPORT ", ConsoleColor.White, ConsoleColor.Black), Times.Once);
         _pressAnyKeyControlMock.Verify(p => p.Show(ConsoleColor.DarkBlue), Times.Once);
     }
 }

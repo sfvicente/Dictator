@@ -602,5 +602,6 @@ public class Game
 
         _userInterface.DisplayEndScreen(score);
         _engine.SaveHighScore();
+        _userInterface.DisplayFinalPoliceReportScreen(_engine.GetPoliceReport());
     }
 }

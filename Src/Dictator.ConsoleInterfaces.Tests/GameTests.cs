@@ -82,6 +82,7 @@ public class GameTests
         _engineMock.Verify(e => e.KillPlayer(), Times.Once);
         _uiMock.Verify(u => u.DisplayEndScreen(It.IsAny<Score>()), Times.Once);
         _engineMock.Verify(e => e.SaveHighScore(), Times.Once);
+        _uiMock.Verify(u => u.DisplayFinalPoliceReportScreen(It.IsAny<PoliceReport>()), Times.Once);
     }
 
     [Test]
@@ -144,6 +145,7 @@ public class GameTests
         _engineMock.Verify(e => e.KillPlayer(), Times.Once);
         _uiMock.Verify(u => u.DisplayEndScreen(It.IsAny<Score>()), Times.Once);
         _engineMock.Verify(e => e.SaveHighScore(), Times.Once);
+        _uiMock.Verify(u => u.DisplayFinalPoliceReportScreen(It.IsAny<PoliceReport>()), Times.Once);
     }
 
     [Test]
