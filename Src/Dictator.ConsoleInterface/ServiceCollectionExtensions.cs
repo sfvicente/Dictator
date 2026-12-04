@@ -80,6 +80,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IGovernment>(sp => sp.GetRequiredService<IGameState>().GetGovernment())
             .AddScoped<IRevolution>(sp => sp.GetRequiredService<IGameState>().GetRevolution())
             // State & Configuration
+            .AddSingleton<IGameDataProvider, GameDataProvider>()
             .AddScoped<IGameState, GameState>()
             .AddScoped<IAccountSettings, AccountSettings>()
             // Services
