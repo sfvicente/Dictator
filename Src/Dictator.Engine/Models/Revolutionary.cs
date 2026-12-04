@@ -1,4 +1,4 @@
-﻿namespace Dictator.Core.Models;
+namespace Dictator.Core.Models;
 
 /// <summary>
 ///     Represents a group element responsible for starting a revolution.
@@ -8,12 +8,12 @@ public class Revolutionary
     /// <summary>
     ///     Gets or sets the revolutionary group name.
     /// </summary>
-    public string RevolutionaryGroupName { get; set; }
+    public string RevolutionaryGroupName { get; set; } = string.Empty;
 
     /// <summary>
     ///     Gets or sets the revolutionary group ally name.
     /// </summary>
-    public string RevolutionaryGroupAllyName { get; set; }
+    public string RevolutionaryGroupAllyName { get; set; } = string.Empty;
 
     /// <summary>
     ///     Gets or sets the combined strength of the revolutionary group and their ally.

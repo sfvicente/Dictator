@@ -126,7 +126,7 @@ public class RevolutionService : IRevolutionService
     public Revolutionary GetRevolutionary()
     {
         Revolutionary revolutionary = new();
-        Group revolutionaryGroup = _revolution.RevolutionaryGroup;
+        Group? revolutionaryGroup = _revolution.RevolutionaryGroup;
 
         if(revolutionaryGroup != null)
         {
@@ -227,8 +227,9 @@ public class RevolutionService : IRevolutionService
     /// </summary>
     public void PunishRevolutionaries()
     {
-        Group revolutionaries = _revolution.RevolutionaryGroup;
-        Group revolutionaryAllies = revolutionaries.Ally;
+        // A revolution must be in progress (revolutionary group and ally set) when punishing revolutionaries.
+        Group revolutionaries = _revolution.RevolutionaryGroup!;
+        Group revolutionaryAllies = revolutionaries.Ally!;
 
         _groupService.SetStrength(revolutionaries.Type, 0);
         _groupService.SetPopularity(revolutionaries.Type, 0);

@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+using System;
+using System.Collections.ObjectModel;
 
 namespace Dictator.Core.Models;
 
@@ -15,7 +16,7 @@ public class PoliceReport
     /// <summary>
     ///     Gets or sets the detailed group information. 
     /// </summary>
-    public ReadOnlyCollection<Group> Groups { get; set; }
+    public ReadOnlyCollection<Group> Groups { get; set; } = Array.AsReadOnly(Array.Empty<Group>());
 
     /// <summary>
     ///     Gets or sets the current player's strength.

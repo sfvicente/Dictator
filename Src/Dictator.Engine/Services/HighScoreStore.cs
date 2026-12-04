@@ -77,7 +77,7 @@ public class FileHighScoreStore : IHighScoreStore
 
         try
         {
-            string directory = Path.GetDirectoryName(_filePath);
+            string? directory = Path.GetDirectoryName(_filePath);
             if (!string.IsNullOrEmpty(directory))
             {
                 Directory.CreateDirectory(directory);

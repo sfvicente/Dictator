@@ -1,4 +1,4 @@
-﻿namespace Dictator.Core.Models;
+namespace Dictator.Core.Models;
 
 /// <summary>
 ///     Represents the outcome of a loan application.
@@ -28,5 +28,5 @@ public class LoanApplicationResult
     /// <summary>
     ///     Gets or sets the name of the group that the loan application is made to. 
     /// </summary>
-    public string GroupName { get; set; }
+    public string GroupName { get; set; } = string.Empty;
 }

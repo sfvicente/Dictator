@@ -109,7 +109,7 @@ public class RevolutionServiceTests
     }
 
     [Test]
-    public void GetRevolutionary_WhenRevolutionaryDoesNotExist_ReturnsNullRevolutionary()
+    public void GetRevolutionary_WhenRevolutionaryDoesNotExist_ReturnsEmptyRevolutionary()
     {
         // Arrange
         _revolutionMock
@@ -121,8 +121,8 @@ public class RevolutionServiceTests
 
         // Assert
         Assert.IsNotNull(result);
-        Assert.IsNull(result.RevolutionaryGroupName);
-        Assert.IsNull(result.RevolutionaryGroupAllyName);
+        Assert.AreEqual(string.Empty, result.RevolutionaryGroupName);
+        Assert.AreEqual(string.Empty, result.RevolutionaryGroupAllyName);
         Assert.AreEqual(0, result.CombinedStrength);
     }
 

@@ -1,4 +1,4 @@
-﻿namespace Dictator.Core.Models
+namespace Dictator.Core.Models
 {
     /// <summary>
     ///     Represents a revolution which sets the player and a possible ally against other groups.
@@ -13,7 +13,7 @@
         /// <summary>
         ///     Gets or sets the current player's ally.
         /// </summary>
-        public Group PlayerAlly { get; set; }
+        public Group? PlayerAlly { get; set; }
 
         /// <summary>
         ///     Gets or sets the current revolution strength. 
@@ -23,6 +23,6 @@
         /// <summary>
         ///     Gets or sets the current group that has started the revolution.
         /// </summary>
-        public Group RevolutionaryGroup { get; set; }
+        public Group? RevolutionaryGroup { get; set; }
     }
 }

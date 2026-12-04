@@ -1,4 +1,4 @@
-﻿namespace Dictator.Core.Models;
+namespace Dictator.Core.Models;
 
 /// <summary>
 ///     Represents one of the factions or elements of the population of Ritimba or an external party such as another country.
@@ -11,7 +11,7 @@ public class Group
     public string Name { get; set; }
     public string DisplayName { get; set; }
     public GroupStatus Status { get; set; }
-    public Group Ally { get; set; }
+    public Group? Ally { get; set; }
 
     public Group(GroupType groupType, int popularity, int strength, string name, string displayName)
     {
