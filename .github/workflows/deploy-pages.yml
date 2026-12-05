@@ -47,6 +47,20 @@ jobs:
       - name: Publish Dictator.Web
         run: dotnet publish Src/Dictator.Web/Dictator.Web.csproj -c Release -o release
 
+      # Smoke-test the published site before the base path is rewritten for GitHub Pages:
+      # the local test server serves it at "/", not "/Dictator/".
+      - name: Build smoke tests
+        run: dotnet build Src/Dictator.Web.SmokeTests/Dictator.Web.SmokeTests.csproj --configuration Release
+
+      - name: Install Playwright Chromium
+        run: pwsh Src/Dictator.Web.SmokeTests/bin/Release/net8.0/playwright.ps1 install --with-deps chromium
+
+      - name: Run browser smoke tests
+        env:
+          DICTATOR_WEB_ROOT: ${{ github.workspace }}/release/wwwroot
+          DICTATOR_SMOKE_REQUIRED: "1"
+        run: dotnet test Src/Dictator.Web.SmokeTests/Dictator.Web.SmokeTests.csproj --no-build --configuration Release --verbosity normal
+
       - name: Configure base-tag and SPA 404 fallback for GitHub Pages
         run: |
           sed -i 's/<base href="\/" \/>/<base href="\/Dictator\/" \/>/g' release/wwwroot/index.html
