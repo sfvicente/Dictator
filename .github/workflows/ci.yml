@@ -27,3 +27,30 @@ jobs:
 
       - name: Run unit tests
         run: dotnet test Src/Dictator.sln --no-build --configuration Release --verbosity normal
+
+  smoke-test:
+    name: Browser smoke test (Web edition)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish Dictator.Web
+        run: dotnet publish Src/Dictator.Web/Dictator.Web.csproj -c Release -o release
+
+      - name: Build smoke tests
+        run: dotnet build Src/Dictator.Web.SmokeTests/Dictator.Web.SmokeTests.csproj --configuration Release
+
+      - name: Install Playwright Chromium
+        run: pwsh Src/Dictator.Web.SmokeTests/bin/Release/net8.0/playwright.ps1 install --with-deps chromium
+
+      - name: Run browser smoke tests
+        env:
+          DICTATOR_WEB_ROOT: ${{ github.workspace }}/release/wwwroot
+          DICTATOR_SMOKE_REQUIRED: "1"
+        run: dotnet test Src/Dictator.Web.SmokeTests/Dictator.Web.SmokeTests.csproj --no-build --configuration Release --verbosity normal
