@@ -1,0 +1,195 @@
+using Microsoft.Playwright;
+
+namespace Dictator.Web.SmokeTests;
+
+/// <summary>
+///     End-to-end checks that the published ZX Spectrum web edition boots in a real browser.
+///     <para>
+///         The tests need the published site: set <c>DICTATOR_WEB_ROOT</c> to the <c>wwwroot</c> folder produced by
+///         <c>dotnet publish Src/Dictator.Web -c Release -o release</c> (i.e. <c>release/wwwroot</c>). Chromium must be
+///         installed once: either run <c>playwright.ps1 install chromium</c> from the build output, or set
+///         <c>DICTATOR_SMOKE_INSTALL_BROWSER=1</c> to let the test install it through Playwright's installer API.
+///         Without <c>DICTATOR_WEB_ROOT</c> the tests are skipped, so a plain <c>dotnet test</c> stays fast and offline.
+///         Set <c>DICTATOR_SMOKE_REQUIRED=1</c> (as CI does) to turn skips into failures.
+///     </para>
+/// </summary>
+[TestFixture]
+[Category("Smoke")]
+public class WebEditionSmokeTests
+{
+    private const string CanvasSelector = "#spectrum-canvas";
+
+    private StaticSiteHost? _host;
+    private IPlaywright? _playwright;
+    private IBrowser? _browser;
+    private IPage _page = null!;
+    private readonly List<string> _pageErrors = new();
+    private readonly List<string> _consoleErrors = new();
+
+    [OneTimeSetUp]
+    public async Task OneTimeSetUp()
+    {
+        string? webRoot = Environment.GetEnvironmentVariable("DICTATOR_WEB_ROOT");
+        bool required = Environment.GetEnvironmentVariable("DICTATOR_SMOKE_REQUIRED") == "1";
+
+        if (string.IsNullOrWhiteSpace(webRoot) || !Directory.Exists(webRoot))
+        {
+            SkipOrFail(required, "DICTATOR_WEB_ROOT is not set to a published wwwroot folder.");
+        }
+
+        _host = await StaticSiteHost.StartAsync(webRoot!);
+
+        if (Environment.GetEnvironmentVariable("DICTATOR_SMOKE_INSTALL_BROWSER") == "1")
+        {
+            // Playwright's own installer entry point; equivalent to `playwright.ps1 install chromium`.
+            int exitCode = Microsoft.Playwright.Program.Main(new[] { "install", "chromium" });
+            Assert.That(exitCode, Is.EqualTo(0), "Playwright browser installation failed.");
+        }
+        try
+        {
+            _playwright = await Playwright.CreateAsync();
+            _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        }
+        catch (PlaywrightException ex)
+        {
+            SkipOrFail(required, $"Playwright Chromium is not installed: {ex.Message}");
+        }
+    }
+
+    [OneTimeTearDown]
+    public async Task OneTimeTearDown()
+    {
+        if (_browser != null)
+        {
+            await _browser.CloseAsync();
+        }
+
+        _playwright?.Dispose();
+
+        if (_host != null)
+        {
+            await _host.DisposeAsync();
+        }
+    }
+
+    [SetUp]
+    public async Task SetUp()
+    {
+        _pageErrors.Clear();
+        _consoleErrors.Clear();
+
+        _page = await _browser!.NewPageAsync(new BrowserNewPageOptions
+        {
+            ViewportSize = new ViewportSize { Width = 1280, Height = 900 }
+        });
+        _page.PageError += (_, message) => _pageErrors.Add(message);
+        _page.Console += (_, message) =>
+        {
+            if (message.Type == "error")
+            {
+                _consoleErrors.Add(message.Text);
+            }
+        };
+    }
+
+    [TearDown]
+    public async Task TearDown()
+    {
+        await _page.CloseAsync();
+    }
+
+    [Test]
+    public async Task Home_LoadsBlazorAndRendersSpectrumCanvasWithoutErrors()
+    {
+        await _page.GotoAsync(_host!.BaseUrl);
+
+        await _page.WaitForSelectorAsync(CanvasSelector, new PageWaitForSelectorOptions { Timeout = 60_000 });
+        await WaitForCanvasToHaveContentAsync();
+
+        Assert.That(await _page.Locator(".loading-screen").CountAsync(), Is.EqualTo(0), "Loading screen should be replaced by the app.");
+        Assert.That(await _page.Locator("#blazor-error-ui").IsVisibleAsync(), Is.False, "Blazor error banner must not be shown.");
+        Assert.That(await _page.TitleAsync(), Does.Contain("Dictator"));
+        Assert.That(_pageErrors, Is.Empty, "Unhandled page errors: " + string.Join(" | ", _pageErrors));
+        Assert.That(_consoleErrors, Is.Empty, "Console errors: " + string.Join(" | ", _consoleErrors));
+    }
+
+    [Test]
+    public async Task IntroScreen_FlashAttributesAnimateWithoutInput()
+    {
+        await _page.GotoAsync(_host!.BaseUrl);
+        await _page.WaitForSelectorAsync(CanvasSelector, new PageWaitForSelectorOptions { Timeout = 60_000 });
+        await WaitForCanvasToHaveContentAsync();
+
+        // The intro screen uses FLASH attributes, which spectrum.js toggles every 320 ms without any input.
+        string[] introFrames = await SampleCanvasFramesAsync();
+
+        Assert.That(introFrames, Has.Length.GreaterThanOrEqualTo(2),
+            "The intro screen's FLASH attributes should make the canvas alternate between frames on its own.");
+    }
+
+    [Test]
+    public async Task PressingAKey_AdvancesFromIntroScreenToNextScreen()
+    {
+        await _page.GotoAsync(_host!.BaseUrl);
+        await _page.WaitForSelectorAsync(CanvasSelector, new PageWaitForSelectorOptions { Timeout = 60_000 });
+        await WaitForCanvasToHaveContentAsync();
+
+        // Record every frame the intro screen shows (both FLASH phases), so that the flashing alone
+        // cannot satisfy the "screen changed" check below.
+        string[] introFrames = await SampleCanvasFramesAsync();
+
+        await _page.Locator(".monitor-frame").ClickAsync();
+        await _page.Keyboard.PressAsync("Space");
+
+        await _page.WaitForFunctionAsync(
+            @"introFrames => !introFrames.includes(document.querySelector('#spectrum-canvas').toDataURL())",
+            introFrames,
+            new PageWaitForFunctionOptions { Timeout = 15_000 });
+
+        Assert.That(introFrames, Does.Not.Contain(await GetCanvasSnapshotAsync()),
+            "After a key press the canvas should show a screen other than the intro screen.");
+        Assert.That(_pageErrors, Is.Empty, "Unhandled page errors: " + string.Join(" | ", _pageErrors));
+    }
+
+    private Task<string> GetCanvasSnapshotAsync() =>
+        _page.EvaluateAsync<string>("() => document.querySelector('#spectrum-canvas').toDataURL()");
+
+    /// <summary>
+    ///     Samples the canvas for long enough to cover several FLASH periods (320 ms each) and returns the distinct frames seen.
+    /// </summary>
+    private Task<string[]> SampleCanvasFramesAsync() =>
+        _page.EvaluateAsync<string[]>(@"async () => {
+            const canvas = document.querySelector('#spectrum-canvas');
+            const frames = new Set();
+            for (let i = 0; i < 30; i++) {
+                frames.add(canvas.toDataURL());
+                await new Promise(resolve => setTimeout(resolve, 50));
+            }
+            return [...frames];
+        }");
+
+    private Task WaitForCanvasToHaveContentAsync() =>
+        _page.WaitForFunctionAsync(
+            @"() => {
+                const canvas = document.querySelector('#spectrum-canvas');
+                if (!canvas) return false;
+                const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+                const first = (data[0] << 16) | (data[1] << 8) | data[2];
+                for (let i = 4; i < data.length; i += 4) {
+                    if (((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]) !== first) return true;
+                }
+                return false;
+            }",
+            null,
+            new PageWaitForFunctionOptions { Timeout = 60_000 });
+
+    private static void SkipOrFail(bool required, string reason)
+    {
+        if (required)
+        {
+            Assert.Fail(reason);
+        }
+
+        Assert.Ignore(reason);
+    }
+}
