@@ -1,4 +1,4 @@
-﻿namespace Dictator.Core.Models;
+namespace Dictator.Core.Models;
 
 /// <summary>
 ///     Represents the account information including Swiss bank account information, treasury balance

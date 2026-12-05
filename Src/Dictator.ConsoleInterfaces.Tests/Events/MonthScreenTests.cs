@@ -1,4 +1,4 @@
-﻿using Dictator.ConsoleInterface.Events;
+using Dictator.ConsoleInterface.Events;
 using Dictator.ConsoleInterface;
 
 namespace Dictator.ConsoleInterfaces.Tests.Events;

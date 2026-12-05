@@ -1,4 +1,4 @@
-﻿namespace Dictator.Core.Configuration;
+namespace Dictator.Core.Configuration;
 
 public interface IAccountSettings
 {

@@ -1,4 +1,4 @@
-﻿using Dictator.Core.Configuration;
+using Dictator.Core.Configuration;
 using Dictator.Core.Models;
 
 namespace Dictator.Core;

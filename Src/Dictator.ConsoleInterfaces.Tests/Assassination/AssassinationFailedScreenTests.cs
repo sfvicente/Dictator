@@ -1,4 +1,4 @@
-﻿using Dictator.ConsoleInterface;
+using Dictator.ConsoleInterface;
 using Dictator.ConsoleInterface.Assassination;
 using Dictator.ConsoleInterface.Common;
 

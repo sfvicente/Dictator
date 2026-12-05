@@ -1,4 +1,4 @@
-﻿using Dictator.Core.Models;
+using Dictator.Core.Models;
 using Dictator.Core.Services;
 
 namespace Dictator.Core.Tests.Services;

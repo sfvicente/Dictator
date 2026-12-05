@@ -1,4 +1,4 @@
-﻿namespace Dictator.Core.Models;
+namespace Dictator.Core.Models;
 
 /// <summary>
 ///     Represents the attributes of a scenario of war between the Ritimba republic and Leftoto.

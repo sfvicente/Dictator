@@ -1,4 +1,4 @@
-﻿using Dictator.ConsoleInterface;
+using Dictator.ConsoleInterface;
 using Dictator.ConsoleInterface.Common;
 using Dictator.ConsoleInterface.Decisions;
 using Dictator.Core.Models;
