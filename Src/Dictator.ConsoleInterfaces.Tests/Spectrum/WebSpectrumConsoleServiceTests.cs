@@ -148,4 +148,35 @@ public class WebSpectrumConsoleServiceTests
         Assert.That(_console.IsWaitingForKey, Is.False);
         Assert.That(waitingStates, Is.EqualTo(new[] { true, false }));
     }
+
+    [Test]
+    public async Task WaitForDecisionKeyAsync_DiscardsKeysPressedBeforeTheDecisionWasShown()
+    {
+        _console.SubmitKey(ConsoleKey.Spacebar);
+        _console.SubmitKey(ConsoleKey.N);
+
+        Task<ConsoleKey> waitTask = _console.WaitForDecisionKeyAsync();
+
+        Assert.That(waitTask.IsCompleted, Is.False, "Keys queued before the decision must not answer it.");
+        Assert.That(_console.IsWaitingForKey, Is.True);
+
+        _console.SubmitKey(ConsoleKey.Y);
+
+        Assert.That(await waitTask, Is.EqualTo(ConsoleKey.Y));
+    }
+
+    [Test]
+    public async Task WaitForKeyAsync_AfterDecision_DoesNotReceiveDiscardedKeys()
+    {
+        _console.SubmitKey(ConsoleKey.N);
+        Task<ConsoleKey> decisionTask = _console.WaitForDecisionKeyAsync();
+        _console.SubmitKey(ConsoleKey.Y);
+        await decisionTask;
+
+        Task<ConsoleKey> nextTask = _console.WaitForKeyAsync();
+
+        Assert.That(nextTask.IsCompleted, Is.False, "The discarded key must not resurface on the next screen.");
+        _console.SubmitKey(ConsoleKey.Spacebar);
+        Assert.That(await nextTask, Is.EqualTo(ConsoleKey.Spacebar));
+    }
 }

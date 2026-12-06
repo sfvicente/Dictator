@@ -76,7 +76,6 @@ public class EngineTests
         _stateManagementServiceMock.Verify(s => s.Initialise(), Times.Once);
         _statsServiceMock.Verify(s => s.Initialise(), Times.Once);
         _governmentServiceMock.Verify(g => g.Initialise(), Times.Once);
-        _groupServiceMock.Verify(g => g.Initialise(), Times.Once);
     }
 
     [Test]

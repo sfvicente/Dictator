@@ -218,11 +218,20 @@ public class WebGameRunnerTests
         _engineMock.Verify(e => e.SaveHighScore(), Times.Once);
     }
 
+    /// <summary>
+    ///     Scripts the player's key presses. Each key is pressed only when the game is waiting for one, as a real
+    ///     player would, because decision prompts discard keys pressed before the question was shown.
+    /// </summary>
     private void QueueKeys(params ConsoleKey[] keys)
     {
-        foreach (ConsoleKey key in keys)
+        var script = new Queue<ConsoleKey>(keys);
+
+        _console.OnWaitingForKeyChanged += isWaiting =>
         {
-            _console.SubmitKey(key);
-        }
+            if (isWaiting && script.Count > 0)
+            {
+                _console.SubmitKey(script.Dequeue());
+            }
+        };
     }
 }

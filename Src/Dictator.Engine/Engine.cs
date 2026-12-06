@@ -412,7 +412,6 @@ public class Engine : IEngine
         _stateManagementService.Initialise();
         _statsService.Initialise();
         _governmentService.Initialise();
-        _groupService.Initialise();
     }
 
     /// <summary>

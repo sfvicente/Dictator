@@ -156,7 +156,7 @@ public class WebGameRunner
                                      request.HasPoliceEnoughStrength;
 
         _userInterface.DisplayPoliceReportRequestDialog(request);
-        ConsoleKey key = await _console.WaitForKeyAsync();
+        ConsoleKey key = await _console.WaitForDecisionKeyAsync();
 
         if (canAffordAndAvailable && key == ConsoleKey.Y)
         {
@@ -261,7 +261,7 @@ public class WebGameRunner
         while (hasNotChosenDecisionOrExited)
         {
             _userInterface.DisplayPresidentialDecisionMainDialog();
-            ConsoleKey mainKey = await _console.WaitForKeyAsync();
+            ConsoleKey mainKey = await _console.WaitForDecisionKeyAsync();
 
             DecisionType decisionType = mainKey switch
             {
@@ -281,7 +281,7 @@ public class WebGameRunner
             {
                 Decision[] decisions = _engine.GetDecisionsByType(decisionType);
                 _userInterface.DisplayPresidentialDecisionSubDialog(decisions);
-                ConsoleKey subKey = await _console.WaitForKeyAsync();
+                ConsoleKey subKey = await _console.WaitForDecisionKeyAsync();
 
                 int optionSelected = subKey switch
                 {
@@ -468,7 +468,7 @@ public class WebGameRunner
 
         while (true)
         {
-            ConsoleKey keyPressed = await _console.WaitForKeyAsync();
+            ConsoleKey keyPressed = await _console.WaitForDecisionKeyAsync();
             if (keyPressed >= ConsoleKey.D1 && keyPressed <= ConsoleKey.D6)
             {
                 int optionNumber = (int)keyPressed - (int)ConsoleKey.D0;
@@ -547,7 +547,7 @@ public class WebGameRunner
     private async Task<bool> AskYesNoDialogAsync(Action renderDialog)
     {
         renderDialog();
-        ConsoleKey key = await _console.WaitForKeyAsync();
+        ConsoleKey key = await _console.WaitForDecisionKeyAsync();
         return key == ConsoleKey.Y;
     }
 

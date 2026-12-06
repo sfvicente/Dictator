@@ -14,7 +14,6 @@ public class GroupServiceTests
     {
         _gameState = new GameState();
         _groupService = new GroupService(_gameState);
-        _groupService.Initialise();
     }
 
     [Test]

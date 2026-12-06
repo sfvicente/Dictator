@@ -78,10 +78,22 @@ public class WebSpectrumConsoleService : IConsoleService
             return Task.FromResult(_keyQueue.Dequeue());
         }
 
-        _keyTcs = new TaskCompletionSource<ConsoleKey>(TaskCreationOptions.RunContinuationsAsynchronously);
+        // Keep a local reference: an event handler below may submit a key straight away, which clears _keyTcs.
+        var tcs = new TaskCompletionSource<ConsoleKey>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _keyTcs = tcs;
         OnWaitingForKeyChanged?.Invoke(true);
         OnScreenUpdated?.Invoke();
-        return _keyTcs.Task;
+        return tcs.Task;
+    }
+
+    /// <summary>
+    ///     Waits for a key pressed after the decision was shown. Keys pressed earlier (for example a double tap on the
+    ///     previous screen) are discarded, so they cannot answer a question the player has not seen yet.
+    /// </summary>
+    public Task<ConsoleKey> WaitForDecisionKeyAsync()
+    {
+        _keyQueue.Clear();
+        return WaitForKeyAsync();
     }
 
     public void Initialise()

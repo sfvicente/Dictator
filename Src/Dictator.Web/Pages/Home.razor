@@ -61,7 +61,25 @@
             await FocusContainerAsync();
             await RenderScreenAsync();
 
-            _ = GameRunner.RunAsync(_cts.Token);
+            _ = RunGameAsync();
+        }
+    }
+
+    private async Task RunGameAsync()
+    {
+        try
+        {
+            await GameRunner.RunAsync(_cts.Token);
+        }
+        catch (OperationCanceledException) when (_cts.IsCancellationRequested)
+        {
+            // The page is being disposed.
+        }
+        catch (Exception ex)
+        {
+            // Hand the error to Blazor so it is logged and the error banner is shown,
+            // instead of the game silently freezing.
+            await DispatchExceptionAsync(ex);
         }
     }
 
@@ -80,6 +98,12 @@
 
     private async Task HandleKeyDown(KeyboardEventArgs e)
     {
+        // Holding a key down must not fire it repeatedly through the following screens and questions.
+        if (e.Repeat)
+        {
+            return;
+        }
+
         if (e.Key is "Shift" or "Control" or "Alt" or "Meta" or "Tab" or "F5" or "F12")
         {
             return;

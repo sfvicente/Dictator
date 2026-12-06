@@ -68,7 +68,7 @@ public class NewsService : INewsService
             return randomUnusedNews;
         }
 
-        throw new InvalidOperationException("There are unused news items in the collection.");
+        throw new InvalidOperationException("There are no unused news items left in the collection.");
     }
 
     public void ApplyNewsEffects(News news)
