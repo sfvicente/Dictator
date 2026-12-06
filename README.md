@@ -20,12 +20,12 @@ there is a mountain range that serves as a refuge for the guerrillas, whose only
 of the player's dictatorship.
 
 <p float="left">
-<img src="https://github.com/sfvicente/Dictator/blob/main/Images/dictator1.png?raw=true" width="350" /> 
-<img src="https://github.com/sfvicente/Dictator/blob/main/Images/dictator2.png?raw=true" width="350" /> 
-<img src="https://github.com/sfvicente/Dictator/blob/main/Images/dictator3.png?raw=true" width="350" /> 
-<img src="https://github.com/sfvicente/Dictator/blob/main/Images/dictator4.png?raw=true" width="350" /> 
-<img src="https://github.com/sfvicente/Dictator/blob/main/Images/dictator5.png?raw=true" width="350" /> 
-<img src="https://github.com/sfvicente/Dictator/blob/main/Images/dictator6.png?raw=true" width="350" /> 
+<img src="Images/dictator1.png" width="350" />
+<img src="Images/dictator2.png" width="350" />
+<img src="Images/dictator3.png" width="350" />
+<img src="Images/dictator4.png" width="350" />
+<img src="Images/dictator5.png" width="350" />
+<img src="Images/dictator6.png" width="350" />
 </p>
 <center><sup>Screenshots from the original game</sup></center>
 
@@ -48,6 +48,20 @@ As a game progresses, there is a constantly decreasing number of possible course
 situation. This is due to randomly interspersed events that the game generates. A game frequently ends with a revolution or
 assassination attempt by a dissatisfied group, which can result in the death of the dictator.
 
+## Controls
+
+The game is played entirely from the keyboard, as on the original Spectrum:
+
+| Key | Action |
+| --- | --- |
+| **Y** | Answer *yes*: accept a petition, ask for advice, request a police report |
+| **N** (or any other key) | Answer *no* |
+| **1**–**6** | Choose an option in the presidential decision menus and when asking a group for help |
+| Any key | Continue to the next screen |
+
+In the browser edition you can also click the on-screen keys below the display, and toggle the CRT scanlines and sound from the
+header.
+
 ## Play Online or Locally
 
 - **Play in Browser (ZX Spectrum 48K Display)**: Visit **[https://sfvicente.github.io/Dictator/](https://sfvicente.github.io/Dictator/)** to play directly in your browser with an authentic `256×192` + border ZX Spectrum display, Sinclair ROM font, custom UDG graphics, `1.6 Hz` `FLASH` attributes, CRT scanlines, and 1-bit `BEEP` audio.
@@ -60,11 +74,70 @@ assassination attempt by a dissatisfied group, which can result in the death of 
   dotnet run --project Src/Dictator/Dictator.csproj
   ```
 
+Running locally requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+
+The high score is kept between games: the browser edition stores it in the browser's local storage, and the console edition in a
+`Dictator/highscore.txt` file under your local application data folder (for example `%LOCALAPPDATA%` on Windows).
+
+## Project Structure
+
+The game rules are kept separate from the user interface, so both editions share the same engine and the same screens.
+
+| Folder | Project | Purpose |
+| --- | --- | --- |
+| `Src/Dictator.Engine` | `Dictator.Core` | Game rules and state: groups, petitions, treasury, plots, revolutions, scoring. No UI code. |
+| `Src/Dictator.ConsoleInterface` | `Dictator.ConsoleInterface` | Every screen and dialog, drawn through an `IConsoleService` abstraction, plus the terminal implementation of it and the console game loop. |
+| `Src/Dictator` | `Dictator` | Console edition: the application entry point and dependency injection setup. |
+| `Src/Dictator.Web` | `Dictator.Web` | Browser edition (Blazor WebAssembly): an `IConsoleService` that draws on a ZX Spectrum-style canvas, and an async version of the game loop. |
+| `Src/Dictator.Tests` | `Dictator.Core.Tests` | Unit tests for the game rules. |
+| `Src/Dictator.ConsoleInterfaces.Tests` | `Dictator.ConsoleInterfaces.Tests` | Unit tests for the screens, the game loop and the web edition's services. |
+| `Src/Dictator.Web.SmokeTests` | `Dictator.Web.SmokeTests` | Browser smoke tests that load the published web edition in headless Chromium. |
+
+Many comments in the engine reference the line numbers of the original Sinclair BASIC listing that the logic was ported from.
+
+## Building and Testing
+
+Build the solution and run the unit tests:
+
+```bash
+dotnet build Src/Dictator.sln
+dotnet test Src/Dictator.sln
+```
+
+The browser smoke tests are skipped unless they are pointed at a published copy of the web edition. To run them:
+
+```bash
+# Publish the web edition
+dotnet publish Src/Dictator.Web/Dictator.Web.csproj -c Release -o release
+
+# Build the smoke tests and install Chromium for Playwright (once)
+dotnet build Src/Dictator.Web.SmokeTests/Dictator.Web.SmokeTests.csproj -c Release
+pwsh Src/Dictator.Web.SmokeTests/bin/Release/net8.0/playwright.ps1 install chromium
+
+# Run them against the published site
+DICTATOR_WEB_ROOT=release/wwwroot dotnet test Src/Dictator.Web.SmokeTests/Dictator.Web.SmokeTests.csproj -c Release --no-build
+```
+
+The smoke tests use these environment variables:
+
+| Variable | Effect |
+| --- | --- |
+| `DICTATOR_WEB_ROOT` | Path to the published `wwwroot` folder. Without it the smoke tests are skipped. |
+| `DICTATOR_SMOKE_REQUIRED=1` | Fail instead of skipping when the site or Chromium is missing (used in CI). |
+| `DICTATOR_SMOKE_INSTALL_BROWSER=1` | Let the tests install Chromium themselves instead of running `playwright.ps1`. |
+
+### Continuous Integration
+
+GitHub Actions runs the build, the unit tests and the browser smoke tests on pushes to `main`, `feature/**` and `fix/**`
+branches and on pull requests to `main`. The web edition is deployed to GitHub Pages from `main`, and only after the unit tests
+and the smoke tests pass.
+
 ## Future Development
 
-It should be easy to port it to an environment which can be used to simulate the _ZX Spectrum_ graphics (such as _JavaScript_ or _Blazor_
-with the `Canvas` element). Most of the code would be used as-is and the UI part can be easily adapted.
+- A modern version of the game built with _Unity_ or a similar framework, with new original graphics and support for mobile
+  devices.
+- Online play with a shared high score table, instead of a single score stored on each device.
 
-This project can probably be converted into a modern game using _Unity_ or a similar framework with new original graphics with
-support for mobile devices. Another nice feature would be to allow players to enjoy the game online and have an improved mechanism 
-to store and display the multiple scores.
+## License
+
+This project is licensed under the [MIT License](LICENSE).
