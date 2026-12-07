@@ -74,7 +74,7 @@ header.
   dotnet run --project Src/Dictator/Dictator.csproj
   ```
 
-Running locally requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+Running locally requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (the exact version is pinned in `global.json`).
 
 The high score is kept between games: the browser edition stores it in the browser's local storage, and the console edition in a
 `Dictator/highscore.txt` file under your local application data folder (for example `%LOCALAPPDATA%` on Windows).
@@ -112,7 +112,7 @@ dotnet publish Src/Dictator.Web/Dictator.Web.csproj -c Release -o release
 
 # Build the smoke tests and install Chromium for Playwright (once)
 dotnet build Src/Dictator.Web.SmokeTests/Dictator.Web.SmokeTests.csproj -c Release
-pwsh Src/Dictator.Web.SmokeTests/bin/Release/net8.0/playwright.ps1 install chromium
+pwsh Src/Dictator.Web.SmokeTests/bin/Release/net10.0/playwright.ps1 install chromium
 
 # Run them against the published site
 DICTATOR_WEB_ROOT=release/wwwroot dotnet test Src/Dictator.Web.SmokeTests/Dictator.Web.SmokeTests.csproj -c Release --no-build
