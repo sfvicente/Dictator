@@ -53,7 +53,7 @@ jobs:
         run: dotnet build Src/Dictator.Web.SmokeTests/Dictator.Web.SmokeTests.csproj --configuration Release
 
       - name: Install Playwright Chromium
-        run: pwsh Src/Dictator.Web.SmokeTests/bin/Release/net8.0/playwright.ps1 install --with-deps chromium
+        run: pwsh Src/Dictator.Web.SmokeTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
       - name: Run browser smoke tests
         env:
