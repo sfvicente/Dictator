@@ -7,34 +7,16 @@ namespace Dictator.Core.Tests.Services;
 public class GovernmentServiceTests
 {
     private Mock<IRandomService> _randomServiceMock;
-    private Government _government;
+    private IGovernment _government;
     private GovernmentService _governmentService;
 
     [SetUp]
     public void SetUp()
     {
         _randomServiceMock = new Mock<IRandomService>();
-        _government = new Government();
+        // As in the game, the government comes from the game state, which sets its starting values.
+        _government = new GameState().GetGovernment();
         _governmentService = new GovernmentService(_randomServiceMock.Object, _government);
-    }
-
-    [Test]
-    public void Initialise_ResetsGovernmentStateWhilePreservingHighScore()
-    {
-        _governmentService.SetHighScore(120);
-        _governmentService.AdvanceMonth();
-        _governmentService.PurchaseHelicopter();
-        _governmentService.KillPlayer();
-        _governmentService.SetPlotBonus(5);
-
-        _governmentService.Initialise();
-
-        Assert.IsTrue(_governmentService.IsPlayerAlive());
-        Assert.IsFalse(_governmentService.HasPlayerPurchasedHelicopter());
-        Assert.AreEqual(0, _governmentService.GetMonth());
-        Assert.AreEqual(0, _governmentService.GetPlotBonus());
-        Assert.AreEqual(10, _governmentService.GetMonthlyRevolutionStrength());
-        Assert.AreEqual(120, _governmentService.GetLastScore());
     }
 
     [Test]

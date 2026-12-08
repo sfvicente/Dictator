@@ -4,7 +4,6 @@ namespace Dictator.Core.Services;
 
 public interface IGovernmentService
 {
-    public void Initialise();
     public int GetMonth();
     public void AdvanceMonth();
     public void KillPlayer();
@@ -36,17 +35,6 @@ public class GovernmentService : IGovernmentService
     {
         _randomService = randomService;
         _government = government;
-        government.LastScore = 0;
-        Initialise();
-    }
-
-    public void Initialise()
-    {
-        _government.IsPlayerAlive = true;
-        _government.HasHelicopter = false;
-        _government.Month = 0;
-        _government.PlotBonus = 0;
-        _government.MonthlyRevolutionStrength = 10;
     }
 
     /// <summary>

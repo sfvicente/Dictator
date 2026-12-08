@@ -5,7 +5,6 @@ namespace Dictator.Core.Services;
 
 public interface IStateManagementService
 {
-    void Initialise();
     bool HasLoanBeenGranted(LenderCountry lenderCountry);
     void SetLoanHasBeenGranted(LenderCountry lenderCountry);
 }
@@ -17,12 +16,6 @@ public class StateManagementService : IStateManagementService
     public StateManagementService(IGameState gameState)
     {
         _gameState = gameState;
-    }
-
-    public void Initialise()
-    {
-        _gameState.HasAmericanLoanBeenGranted = false;
-        _gameState.HasRussianLoanBeenGranted = false;
     }
 
     public bool HasLoanBeenGranted(LenderCountry lenderCountry)

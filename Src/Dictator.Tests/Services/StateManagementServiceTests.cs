@@ -38,18 +38,6 @@ public class StateManagementServiceTests
     }
 
     [Test]
-    public void Initialise_ResetsGrantedLoansToFalse()
-    {
-        _stateManagementService.SetLoanHasBeenGranted(LenderCountry.America);
-        _stateManagementService.SetLoanHasBeenGranted(LenderCountry.Russia);
-
-        _stateManagementService.Initialise();
-
-        Assert.IsFalse(_stateManagementService.HasLoanBeenGranted(LenderCountry.America));
-        Assert.IsFalse(_stateManagementService.HasLoanBeenGranted(LenderCountry.Russia));
-    }
-
-    [Test]
     public void HasLoanBeenGranted_WithInvalidCountry_ThrowsInvalidEnumArgumentException()
     {
         Assert.Throws<InvalidEnumArgumentException>(() =>

@@ -14,7 +14,6 @@ public interface IStatsService
     /// </summary>
     public int PlayerStrength { get; set; }
 
-    void Initialise();
     int GetMonthlyMinimalPopularityAndStrength();
     void SetMonthlyMinimalPopularityAndStrength();
     bool DoesPoliceHatePlayer();
@@ -60,13 +59,6 @@ public class StatsService : IStatsService
         _gameState = gameState;
         _randomService = randomService;
         _groupService = groupService;
-        Initialise();
-    }
-
-    public void Initialise()
-    {
-        MonthlyMinimalPopularityAndStrength = 0;
-        PlayerStrength = 4;
     }
 
     /// <summary>
