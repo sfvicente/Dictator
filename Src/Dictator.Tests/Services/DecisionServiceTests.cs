@@ -57,6 +57,24 @@ public class DecisionServiceTests
             _decisionService.GetDecisionByTypeAndIndex(DecisionType.PleaseAGroup, 5));
     }
 
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void GetDecisionByTypeAndIndex_WhenOptionBelowOne_ThrowsArgumentOutOfRangeException(int optionNumber)
+    {
+        // Options are numbered from 1, as shown on the menu.
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            _decisionService.GetDecisionByTypeAndIndex(DecisionType.PleaseAGroup, optionNumber));
+    }
+
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void DoesPresidentialOptionExistAndIsAvailable_WhenOptionBelowOne_ReturnsFalse(int optionNumber)
+    {
+        bool available = _decisionService.DoesPresidentialOptionExistAndIsAvailable(DecisionType.PleaseAGroup, optionNumber);
+
+        Assert.IsFalse(available);
+    }
+
     [Test]
     public void DoesPresidentialOptionExistAndIsAvailable_WhenUnused_ReturnsTrue()
     {

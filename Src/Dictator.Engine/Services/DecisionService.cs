@@ -48,7 +48,8 @@ public class DecisionService : IDecisionService
     /// <returns>The position that matches the specified type and at the specific position.</returns>
     public Decision GetDecisionByTypeAndIndex(DecisionType decisionType, int optionNumber)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(optionNumber);
+        // Options are numbered from 1, as shown on the menu.
+        ArgumentOutOfRangeException.ThrowIfLessThan(optionNumber, 1);
 
         Decision[] filteredDecisions = GetDecisionsByType(decisionType);
 
@@ -65,11 +66,10 @@ public class DecisionService : IDecisionService
     /// <returns><c>true</c> if the presidential decision exists and is available for selection; otherwise, <c>false</c>.</returns>
     public bool DoesPresidentialOptionExistAndIsAvailable(DecisionType decisionType, int optionNumber)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(optionNumber);
-
         Decision[] filteredDecisions = GetDecisionsByType(decisionType);
 
-        if (optionNumber > filteredDecisions.Length)
+        // Options are numbered from 1, as shown on the menu; anything outside the list does not exist.
+        if (optionNumber < 1 || optionNumber > filteredDecisions.Length)
         {
             return false;
         }
