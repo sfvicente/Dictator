@@ -409,9 +409,6 @@ public class Engine : IEngine
     public void Initialise()
     {
         _gameState.Initialise();
-        _stateManagementService.Initialise();
-        _statsService.Initialise();
-        _governmentService.Initialise();
     }
 
     /// <summary>

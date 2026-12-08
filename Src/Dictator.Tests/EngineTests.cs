@@ -68,14 +68,11 @@ public class EngineTests
     }
 
     [Test]
-    public void Initialise_ResetsAllStateAndServicesAndLoadsCatalogs()
+    public void Initialise_ResetsTheGameStateForANewGame()
     {
         _engine.Initialise();
 
         _gameStateMock.Verify(g => g.Initialise(), Times.Once);
-        _stateManagementServiceMock.Verify(s => s.Initialise(), Times.Once);
-        _statsServiceMock.Verify(s => s.Initialise(), Times.Once);
-        _governmentServiceMock.Verify(g => g.Initialise(), Times.Once);
     }
 
     [Test]

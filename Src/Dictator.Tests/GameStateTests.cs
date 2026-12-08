@@ -42,6 +42,36 @@ public class GameStateTests
     }
 
     [Test]
+    public void Initialise_ResetsAGameInProgressButKeepsTheSessionHighScore()
+    {
+        IGovernment government = _gameState.GetGovernment();
+        government.LastScore = 120;
+        government.IsPlayerAlive = false;
+        government.HasHelicopter = true;
+        government.Month = 14;
+        government.PlotBonus = 16;
+        government.MonthlyRevolutionStrength = 12;
+        _gameState.PlayerStrength = 9;
+        _gameState.MonthlyMinimalPopularityAndStrength = 4;
+        _gameState.HasAmericanLoanBeenGranted = true;
+        _gameState.HasRussianLoanBeenGranted = true;
+
+        _gameState.Initialise();
+
+        Assert.AreSame(government, _gameState.GetGovernment(), "Services hold this instance, so it must be reset in place.");
+        Assert.IsTrue(government.IsPlayerAlive);
+        Assert.IsFalse(government.HasHelicopter);
+        Assert.AreEqual(0, government.Month);
+        Assert.AreEqual(0, government.PlotBonus);
+        Assert.AreEqual(10, government.MonthlyRevolutionStrength);
+        Assert.AreEqual(120, government.LastScore, "The high score of the session must survive a new game.");
+        Assert.AreEqual(4, _gameState.PlayerStrength);
+        Assert.AreEqual(0, _gameState.MonthlyMinimalPopularityAndStrength);
+        Assert.IsFalse(_gameState.HasAmericanLoanBeenGranted);
+        Assert.IsFalse(_gameState.HasRussianLoanBeenGranted);
+    }
+
+    [Test]
     public void Initialise_ResetsUsedFlagsOnAllCatalogs()
     {
         _gameState.GetAudiences()[0].HasBeenUsed = true;
