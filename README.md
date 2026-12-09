@@ -126,11 +126,27 @@ The smoke tests use these environment variables:
 | `DICTATOR_SMOKE_REQUIRED=1` | Fail instead of skipping when the site or Chromium is missing (used in CI). |
 | `DICTATOR_SMOKE_INSTALL_BROWSER=1` | Let the tests install Chromium themselves instead of running `playwright.ps1`. |
 
+### Code Coverage
+
+To see which code the unit tests exercise, collect coverage while testing and turn it into a report with
+[ReportGenerator](https://reportgenerator.io/), which is pinned as a local .NET tool in `dotnet-tools.json`:
+
+```bash
+dotnet tool restore
+dotnet test Src/Dictator.sln --collect:"XPlat Code Coverage" --results-directory coverage
+dotnet reportgenerator -reports:"coverage/**/coverage.cobertura.xml" -targetdir:coverage/report -reporttypes:Html
+```
+
+Then open `coverage/report/index.html` to browse coverage per class, line by line. The `coverage/` folder is ignored by git.
+
 ### Continuous Integration
 
 GitHub Actions runs the build, the unit tests and the browser smoke tests on pushes to `main`, `feature/**` and `fix/**`
 branches and on pull requests to `main`. The web edition is deployed to GitHub Pages from `main`, and only after the unit tests
 and the smoke tests pass.
+
+Every CI run also measures code coverage: a summary appears on the run's **Summary** page, and the full HTML report can be
+downloaded as the `coverage-report` artifact.
 
 ## Future Development
 
