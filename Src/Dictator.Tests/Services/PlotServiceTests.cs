@@ -191,6 +191,98 @@ public class PlotServiceTests
         Assert.AreEqual(groups[3], groups[0].Ally);
     }
 
+    [Test]
+    public void Plot_WhenCombinedStrengthExactlyReachesTheThreshold_StartsARevolution()
+    {
+        // Arrange
+        ArrangeMonth(4, revolutionStrength: 10);
+        Group[] groups = ArrangeContentGroups();
+        Group army = groups[(int)GroupType.Army];
+        Group guerillas = groups[(int)GroupType.Guerillas];
+        MakeUnhappy(army, strength: 5);
+        MakeUnhappy(guerillas, strength: 5);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.AreEqual(GroupStatus.Revolution, army.Status);
+        Assert.AreSame(guerillas, army.Ally);
+    }
+
+    [Test]
+    public void Plot_WhenSeveralAlliesQualify_PicksTheFirstInGroupOrder()
+    {
+        // Arrange
+        ArrangeMonth(4, revolutionStrength: 10);
+        Group[] groups = ArrangeContentGroups();
+        Group army = groups[(int)GroupType.Army];
+        MakeUnhappy(army, strength: 5);
+        MakeUnhappy(groups[(int)GroupType.Leftotans], strength: 6);
+        MakeUnhappy(groups[(int)GroupType.SecretPolice], strength: 9);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.AreSame(groups[(int)GroupType.Leftotans], army.Ally);
+    }
+
+    [Test]
+    public void Plot_IgnoresHappyGroupsAsAllies()
+    {
+        // Arrange: the Leftotans are strong but content, so only the Secret Police can join.
+        ArrangeMonth(4, monthlyMinimum: 3, revolutionStrength: 10);
+        Group[] groups = ArrangeContentGroups();
+        Group army = groups[(int)GroupType.Army];
+        MakeUnhappy(army, strength: 5);
+        groups[(int)GroupType.Leftotans].Strength = 9;
+        MakeUnhappy(groups[(int)GroupType.SecretPolice], strength: 5);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.AreEqual(GroupStatus.Revolution, army.Status);
+        Assert.AreSame(groups[(int)GroupType.SecretPolice], army.Ally);
+    }
+
+    [Test]
+    public void Plot_NeverMakesAGroupItsOwnAlly()
+    {
+        // Arrange: on its own the army is strong enough, so allying with itself would start a revolution.
+        ArrangeMonth(4, revolutionStrength: 10);
+        Group[] groups = ArrangeContentGroups();
+        Group army = groups[(int)GroupType.Army];
+        MakeUnhappy(army, strength: 9);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.AreEqual(GroupStatus.Assassination, army.Status);
+        Assert.IsNull(army.Ally);
+    }
+
+    [Test]
+    public void Plot_NeverAsksTheForeignPowersToJoin()
+    {
+        // Arrange: only the Russians and Americans are unhappy and strong enough to help.
+        ArrangeMonth(4, revolutionStrength: 10);
+        Group[] groups = ArrangeContentGroups();
+        Group army = groups[(int)GroupType.Army];
+        MakeUnhappy(army, strength: 5);
+        MakeUnhappy(groups[(int)GroupType.Russians], strength: 9);
+        MakeUnhappy(groups[(int)GroupType.Americans], strength: 9);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.AreEqual(GroupStatus.Assassination, army.Status);
+        Assert.IsNull(army.Ally);
+    }
+
     /// <summary>
     ///     Sets up the month being plotted: its number, the end of any plot bonus, the monthly minimum popularity
     ///     (a group at or below it is unhappy) and the combined strength a revolution needs.
