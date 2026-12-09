@@ -21,19 +21,69 @@ public class PlotServiceTests
         _plotService = new PlotService(_groupServiceMock.Object, _statsServiceMock.Object, _governmentServiceMock.Object);
     }
 
-    [Test]
-    public void Plot_WhenBelowPlotBonusMonth_ShouldNotTriggerAssassinationsOrRevolutions()
+    [TestCase(1)]
+    [TestCase(2)]
+    public void Plot_InTheFirstTwoMonths_DoesNotPlot(int month)
     {
         // Arrange
-        _governmentServiceMock
-            .Setup(g => g.GetMonth())
-            .Returns(1);
+        ArrangeMonth(month);
+        Group[] groups = ArrangeContentGroups();
+        MakeUnhappy(groups[(int)GroupType.Army], strength: 9);
 
         // Act
         _plotService.Plot();
 
         // Assert
+        Assert.AreEqual(GroupStatus.Default, groups[(int)GroupType.Army].Status);
         _groupServiceMock.Verify(g => g.ResetStatusAndAllies(), Times.Never);
+    }
+
+    [Test]
+    public void Plot_FromTheThirdMonth_Plots()
+    {
+        // Arrange
+        ArrangeMonth(3);
+        Group[] groups = ArrangeContentGroups();
+        MakeUnhappy(groups[(int)GroupType.Army], strength: 9);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.AreEqual(GroupStatus.Assassination, groups[(int)GroupType.Army].Status);
+    }
+
+    [TestCase(6)]
+    [TestCase(7)]
+    public void Plot_DuringThePlotBonusAfterACrushedRevolution_DoesNotPlot(int month)
+    {
+        // Arrange: crushing a revolution in month 6 sets the plot bonus to month 8.
+        ArrangeMonth(month, plotBonus: 8);
+        Group[] groups = ArrangeContentGroups();
+        MakeUnhappy(groups[(int)GroupType.Army], strength: 9);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.AreEqual(GroupStatus.Default, groups[(int)GroupType.Army].Status);
+        _groupServiceMock.Verify(g => g.ResetStatusAndAllies(), Times.Never);
+    }
+
+    [Test]
+    public void Plot_WhenThePlotBonusEnds_PlotsAgain()
+    {
+        // Arrange
+        ArrangeMonth(8, plotBonus: 8);
+        Group[] groups = ArrangeContentGroups();
+        MakeUnhappy(groups[(int)GroupType.Army], strength: 9);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.AreEqual(GroupStatus.Assassination, groups[(int)GroupType.Army].Status);
+        _groupServiceMock.Verify(g => g.ResetStatusAndAllies(), Times.Once);
     }
 
     [Test]
@@ -139,5 +189,46 @@ public class PlotServiceTests
         // Assert
         Assert.AreEqual(GroupStatus.Revolution, groups[0].Status);
         Assert.AreEqual(groups[3], groups[0].Ally);
+    }
+
+    /// <summary>
+    ///     Sets up the month being plotted: its number, the end of any plot bonus, the monthly minimum popularity
+    ///     (a group at or below it is unhappy) and the combined strength a revolution needs.
+    /// </summary>
+    private void ArrangeMonth(int month, int plotBonus = 0, int monthlyMinimum = 3, int revolutionStrength = 10)
+    {
+        _governmentServiceMock.Setup(g => g.GetMonth()).Returns(month);
+        _governmentServiceMock.Setup(g => g.GetPlotBonus()).Returns(plotBonus);
+        _statsServiceMock.Setup(s => s.GetMonthlyMinimalPopularityAndStrength()).Returns(monthlyMinimum);
+        _governmentServiceMock.Setup(g => g.GetMonthlyRevolutionStrength()).Returns(revolutionStrength);
+    }
+
+    /// <summary>
+    ///     Creates the game's eight groups, all happy (popularity 9) and powerless (strength 0), so each test only
+    ///     changes the groups it is about.
+    /// </summary>
+    private Group[] ArrangeContentGroups()
+    {
+        Group[] groups =
+        [
+            new Group(GroupType.Army, 9, 0, "The ARMY", "   ARMY   "),
+            new Group(GroupType.Peasants, 9, 0, "The PEASANTS", " PEASANTS "),
+            new Group(GroupType.Landowners, 9, 0, "The LANDOWNERS", "LANDOWNERS"),
+            new Group(GroupType.Guerillas, 9, 0, "The GUERILLAS", "GUERILLAS "),
+            new Group(GroupType.Leftotans, 9, 0, "The LEFTOTANS", "LEFTOTANS "),
+            new Group(GroupType.SecretPolice, 9, 0, "The SECRET POLICE", " S.POLICE "),
+            new Group(GroupType.Russians, 9, 0, "The RUSSIANS", " RUSSIANS "),
+            new Group(GroupType.Americans, 9, 0, "The AMERICANS", "AMERICANS ")
+        ];
+
+        _groupServiceMock.Setup(g => g.GetGroups()).Returns(groups);
+
+        return groups;
+    }
+
+    private static void MakeUnhappy(Group group, int strength, int popularity = 0)
+    {
+        group.Popularity = popularity;
+        group.Strength = strength;
     }
 }
