@@ -25,8 +25,26 @@ jobs:
       - name: Build solution
         run: dotnet build Src/Dictator.sln --no-restore --configuration Release
 
-      - name: Run unit tests
-        run: dotnet test Src/Dictator.sln --no-build --configuration Release --verbosity normal
+      - name: Run unit tests with code coverage
+        run: dotnet test Src/Dictator.sln --no-build --configuration Release --verbosity normal --collect:"XPlat Code Coverage" --results-directory coverage
+
+      # The coverage steps also run when a test fails, so the report is there when it matters most.
+      - name: Generate code coverage report
+        if: ${{ !cancelled() }}
+        run: |
+          dotnet tool restore
+          dotnet reportgenerator -reports:"coverage/**/coverage.cobertura.xml" -targetdir:coverage/report -reporttypes:"MarkdownSummaryGithub;Html"
+
+      - name: Publish coverage summary
+        if: ${{ !cancelled() }}
+        run: cat coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/report
 
   smoke-test:
     name: Browser smoke test (Web edition)
