@@ -1,3 +1,4 @@
+using System.Linq;
 using Dictator.Core.Services;
 using Dictator.Core.Models;
 
@@ -281,6 +282,58 @@ public class PlotServiceTests
         // Assert
         Assert.AreEqual(GroupStatus.Assassination, army.Status);
         Assert.IsNull(army.Ally);
+    }
+
+    [TestCase(3, GroupStatus.Assassination)]
+    [TestCase(4, GroupStatus.Default)]
+    public void Plot_GroupsPlotOnlyAtOrBelowTheMonthlyMinimumPopularity(int popularity, GroupStatus expectedStatus)
+    {
+        // Arrange
+        ArrangeMonth(4, monthlyMinimum: 3);
+        Group[] groups = ArrangeContentGroups();
+        Group army = groups[(int)GroupType.Army];
+        MakeUnhappy(army, strength: 9, popularity: popularity);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.AreEqual(expectedStatus, army.Status);
+    }
+
+    [Test]
+    public void Plot_OnlyTheArmyPeasantsAndLandownersPlot()
+    {
+        // Arrange: the other domestic groups are unhappy and strong enough together, but may only join a plot.
+        ArrangeMonth(4, revolutionStrength: 10);
+        Group[] groups = ArrangeContentGroups();
+        MakeUnhappy(groups[(int)GroupType.Guerillas], strength: 9);
+        MakeUnhappy(groups[(int)GroupType.Leftotans], strength: 9);
+        MakeUnhappy(groups[(int)GroupType.SecretPolice], strength: 9);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.That(groups.Select(g => g.Status), Is.All.EqualTo(GroupStatus.Default));
+    }
+
+    [Test]
+    public void Plot_WhenNoAllyIsStrongEnough_PlansAnAssassination()
+    {
+        // Arrange: together they are one point short of the revolution strength.
+        ArrangeMonth(4, revolutionStrength: 10);
+        Group[] groups = ArrangeContentGroups();
+        Group landowners = groups[(int)GroupType.Landowners];
+        MakeUnhappy(landowners, strength: 5);
+        MakeUnhappy(groups[(int)GroupType.Guerillas], strength: 4);
+
+        // Act
+        _plotService.Plot();
+
+        // Assert
+        Assert.AreEqual(GroupStatus.Assassination, landowners.Status);
+        Assert.IsNull(landowners.Ally);
     }
 
     /// <summary>
