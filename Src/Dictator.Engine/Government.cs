@@ -31,8 +31,8 @@ namespace Dictator.Core
         public int MonthlyRevolutionStrength { get; set; }
 
         /// <summary>
-        ///     Gets or sets the current high score. 
+        ///     Gets or sets the current high score.
         /// </summary>
-        public int LastScore { get; set; }
+        public int HighScore { get; set; }
     }
 }

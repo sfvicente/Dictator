@@ -45,7 +45,7 @@ public class GameStateTests
     public void Initialise_ResetsAGameInProgressButKeepsTheSessionHighScore()
     {
         IGovernment government = _gameState.GetGovernment();
-        government.LastScore = 120;
+        government.HighScore = 120;
         government.IsPlayerAlive = false;
         government.HasHelicopter = true;
         government.Month = 14;
@@ -64,7 +64,7 @@ public class GameStateTests
         Assert.AreEqual(0, government.Month);
         Assert.AreEqual(0, government.PlotBonus);
         Assert.AreEqual(10, government.MonthlyRevolutionStrength);
-        Assert.AreEqual(120, government.LastScore, "The high score of the session must survive a new game.");
+        Assert.AreEqual(120, government.HighScore, "The high score of the session must survive a new game.");
         Assert.AreEqual(4, _gameState.PlayerStrength);
         Assert.AreEqual(0, _gameState.MonthlyMinimalPopularityAndStrength);
         Assert.IsFalse(_gameState.HasAmericanLoanBeenGranted);

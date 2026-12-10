@@ -102,7 +102,7 @@ public class ScoreService : IScoreService
     /// <returns>The current high score.</returns>
     public int GetCurrentHighScore()
     {
-        int governmentHighScore = _governmentService.GetLastScore();
+        int governmentHighScore = _governmentService.GetHighScore();
         int storedHighScore = _highScoreStore.LoadHighScore();
 
         return Math.Max(governmentHighScore, storedHighScore);

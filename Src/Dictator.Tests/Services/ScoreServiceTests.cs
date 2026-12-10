@@ -34,7 +34,7 @@ public class ScoreServiceTests
         _groupServiceMock.Setup(g => g.GetTotalPopularity()).Returns(50);
         _governmentServiceMock.Setup(g => g.GetMonth()).Returns(12);
         _accountServiceMock.Setup(a => a.GetSwissBankAccountBalance()).Returns(1000);
-        _governmentServiceMock.Setup(g => g.GetLastScore()).Returns(200);
+        _governmentServiceMock.Setup(g => g.GetHighScore()).Returns(200);
         _governmentServiceMock.Setup(g => g.IsPlayerAlive()).Returns(true);
 
         // Act
@@ -58,7 +58,7 @@ public class ScoreServiceTests
         _groupServiceMock.Setup(g => g.GetTotalPopularity()).Returns(20);
         _governmentServiceMock.Setup(g => g.GetMonth()).Returns(5);
         _accountServiceMock.Setup(a => a.GetSwissBankAccountBalance()).Returns(300);
-        _governmentServiceMock.Setup(g => g.GetLastScore()).Returns(80);
+        _governmentServiceMock.Setup(g => g.GetHighScore()).Returns(80);
         _governmentServiceMock.Setup(g => g.IsPlayerAlive()).Returns(false);
 
         // Act
@@ -75,11 +75,11 @@ public class ScoreServiceTests
     }
 
     [Test]
-    public void GetCurrentHighScore_ShouldReturnLastScoreFromGovernmentService()
+    public void GetCurrentHighScore_ShouldReturnHighScoreFromGovernmentService()
     {
         // Arrange
         int lastHighScore = 250;
-        _governmentServiceMock.Setup(g => g.GetLastScore()).Returns(lastHighScore);
+        _governmentServiceMock.Setup(g => g.GetHighScore()).Returns(lastHighScore);
 
         // Act
         int highScore = _scoreService.GetCurrentHighScore();
@@ -95,7 +95,7 @@ public class ScoreServiceTests
         _groupServiceMock.Setup(g => g.GetTotalPopularity()).Returns(100);
         _governmentServiceMock.Setup(g => g.GetMonth()).Returns(10);
         _accountServiceMock.Setup(a => a.GetSwissBankAccountBalance()).Returns(500);
-        _governmentServiceMock.Setup(g => g.GetLastScore()).Returns(150); // Existing high score
+        _governmentServiceMock.Setup(g => g.GetHighScore()).Returns(150); // Existing high score
         _governmentServiceMock.Setup(g => g.IsPlayerAlive()).Returns(true);
 
         // Act
@@ -114,7 +114,7 @@ public class ScoreServiceTests
         _groupServiceMock.Setup(g => g.GetTotalPopularity()).Returns(50);
         _governmentServiceMock.Setup(g => g.GetMonth()).Returns(10);
         _accountServiceMock.Setup(a => a.GetSwissBankAccountBalance()).Returns(500);
-        _governmentServiceMock.Setup(g => g.GetLastScore()).Returns(200); // Higher existing high score
+        _governmentServiceMock.Setup(g => g.GetHighScore()).Returns(200); // Higher existing high score
         _governmentServiceMock.Setup(g => g.IsPlayerAlive()).Returns(true);
 
         // Act
@@ -129,7 +129,7 @@ public class ScoreServiceTests
     public void GetCurrentHighScore_WhenPersistedStoreScoreExceedsSessionScore_ReturnsPersistedScore()
     {
         // Arrange
-        _governmentServiceMock.Setup(g => g.GetLastScore()).Returns(0);
+        _governmentServiceMock.Setup(g => g.GetHighScore()).Returns(0);
         _highScoreStoreMock.Setup(s => s.LoadHighScore()).Returns(310);
 
         // Act

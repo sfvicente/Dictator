@@ -10,8 +10,8 @@ public interface IGovernmentService
     public bool IsPlayerAlive();
     public void PurchaseHelicopter();
     public bool HasPlayerPurchasedHelicopter();
-    public int GetLastScore();
-    public void SetHighScore(int totalScore);
+    public int GetHighScore();
+    public void SetHighScore(int highScore);
     public int GetMonthlyRevolutionStrength();
     public void SetMonthlyRevolutionStrength();
     public int GetPlotBonus();
@@ -72,12 +72,12 @@ public class GovernmentService : IGovernmentService
     }
 
     /// <summary>
-    ///     Gets the score of the last played game before the current one.
+    ///     Gets the highest score reached so far in this session.
     /// </summary>
-    /// <returns>The score of the last played game.</returns>
-    public int GetLastScore()
+    /// <returns>The session high score.</returns>
+    public int GetHighScore()
     {
-        return _government.LastScore;
+        return _government.HighScore;
     }
 
     /// <summary>
@@ -86,7 +86,7 @@ public class GovernmentService : IGovernmentService
     /// <param name="highScore">The score to be set as the highest score.</param>
     public void SetHighScore(int highScore)
     {
-        _government.LastScore = highScore;
+        _government.HighScore = highScore;
     }
 
     /// <summary>
