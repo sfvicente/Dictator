@@ -165,7 +165,8 @@ public class WebSpectrumConsoleService : IConsoleService
 
     public void WriteCenteredAt(int top, string text)
     {
-        int left = Math.Max(1, (Columns - text.Length) / 2);
+        // Columns are 1-based, so the centred start column is one past the left margin.
+        int left = Math.Max(1, (Columns - text.Length) / 2 + 1);
         WriteAt(left, top, text);
     }
 

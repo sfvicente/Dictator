@@ -150,7 +150,8 @@ public class ConsoleService : IConsoleService
 
     public void WriteCenteredAt(int top, string text)
     {
-        int left = (ScreenCols - text.Length) / 2;
+        // Columns are 1-based, so the centred start column is one past the left margin.
+        int left = Math.Max(1, (ScreenCols - text.Length) / 2 + 1);
 
         WriteAt(left, top, text);
     }

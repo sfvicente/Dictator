@@ -61,6 +61,29 @@ public class WebSpectrumConsoleServiceTests
         Assert.That(snapshot[1, 4], Is.EqualTo(new SpectrumCell('!', ConsoleColor.Black, ConsoleColor.White, false)));
     }
 
+    [TestCase("AB", 15)]
+    [TestCase("ABCD", 14)]
+    [TestCase("ABC", 14)]
+    [TestCase("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123", 1)]
+    [TestCase("ABCDEFGHIJKLMNOPQRSTUVWXYZ012345", 0)]
+    public void WriteCenteredAt_LeavesEqualMarginsOnBothSides(string text, int expectedFirstColumn)
+    {
+        _console.WriteCenteredAt(5, text);
+
+        SpectrumCell[,] snapshot = _console.GetBufferSnapshot();
+        int lastColumn = expectedFirstColumn + text.Length - 1;
+        int leftMargin = expectedFirstColumn;
+        int rightMargin = WebSpectrumConsoleService.Columns - 1 - lastColumn;
+
+        Assert.That(snapshot[4, expectedFirstColumn].Character, Is.EqualTo(text[0]));
+        Assert.That(snapshot[4, lastColumn].Character, Is.EqualTo(text[^1]));
+        Assert.That(rightMargin - leftMargin, Is.InRange(0, 1));
+        if (expectedFirstColumn > 0)
+        {
+            Assert.That(snapshot[4, expectedFirstColumn - 1].Character, Is.EqualTo(' '));
+        }
+    }
+
     [Test]
     public void PrintAt_UsesZeroBasedCoordinatesMatchingSpectrumBasic()
     {
