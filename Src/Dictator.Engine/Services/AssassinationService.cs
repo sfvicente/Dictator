@@ -9,7 +9,7 @@ public interface IAssassinationService
 {
     /// <summary>
     ///     Determines if an assassination attempt on the player should happen by one of the following groups: army, 
-    ///     peasants, landowners and guerrilas.
+    ///     peasants or landowners, the only groups that can plot one.
     /// </summary>
     /// <returns>A tuple: (shouldHappen, assassinGroupType)</returns>
     (bool shouldHappen, GroupType? assassinGroupType) ShouldAssassinationAttemptHappen();
@@ -17,8 +17,14 @@ public interface IAssassinationService
     /// <summary>
     ///     Determines if an assassination attempt on the player is successful.
     /// </summary>
-    /// <returns><c>true</c> if the assassination atempt is successful; otherwise, <c>false</c>.</returns>
+    /// <returns><c>true</c> if the assassination attempt is successful; otherwise, <c>false</c>.</returns>
     bool IsAssassinationSuccessful();
+
+    /// <summary>
+    ///     Gets the display name of the group behind an assassination attempt.
+    /// </summary>
+    /// <param name="groupType">The type of the assassin's group.</param>
+    /// <returns>The group's full name, such as "The ARMY".</returns>
     string GetAssassinationGroupName(GroupType groupType);
 }
 
@@ -43,7 +49,7 @@ public class AssassinationService : IAssassinationService
 
     /// <summary>
     ///     Determines if an assassination attempt on the player should happen by one of the following groups: army, 
-    ///     peasants, landowners and guerrilas.
+    ///     peasants or landowners, the only groups that can plot one.
     /// </summary>
     /// <returns>A tuple: (shouldHappen, assassinGroupType)</returns>
     public (bool shouldHappen, GroupType? assassinGroupType) ShouldAssassinationAttemptHappen()
@@ -51,7 +57,7 @@ public class AssassinationService : IAssassinationService
         int number = _randomService.Next(3);
         Group[] groups = _groupService.GetGroups();
 
-        // Select a random group between the army, peasants, landowners and guerrilas
+        // Pick the army, peasants or landowners at random: PlotService never sets any other group to assassination
         if (groups[number].Status == GroupStatus.Assassination)
         {
             return (true, groups[number].Type);
@@ -63,7 +69,7 @@ public class AssassinationService : IAssassinationService
     /// <summary>
     ///     Determines if an assassination attempt on the player is successful.
     /// </summary>
-    /// <returns><c>true</c> if the assassination atempt is successful; otherwise, <c>false</c>.</returns>
+    /// <returns><c>true</c> if the assassination attempt is successful; otherwise, <c>false</c>.</returns>
     public bool IsAssassinationSuccessful()
     {
         int number = _randomService.Next(0, 2);
