@@ -11,7 +11,7 @@ namespace Dictator.Core
         public bool IsPlayerAlive { get; set; }
 
         /// <summary>
-        ///     Gets or sets a value indicating whether the player has acquired an helicopter.
+        ///     Gets or sets a value indicating whether the player has acquired a helicopter.
         /// </summary>
         public bool HasHelicopter { get; set; }
 

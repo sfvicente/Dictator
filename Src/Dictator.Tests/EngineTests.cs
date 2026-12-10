@@ -199,7 +199,7 @@ public class EngineTests
 
         _engine.PunishRevolutionaries();
         _engine.ApplyRevolutionCrushedEffects();
-        _engine.PurchasedHelicopter();
+        _engine.PurchaseHelicopter();
         _engine.KillPlayer();
         _engine.SaveHighScore();
 

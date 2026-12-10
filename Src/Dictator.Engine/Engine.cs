@@ -294,14 +294,14 @@ public interface IEngine
     public void ApplyRevolutionCrushedEffects();
 
     /// <summary>
-    ///     Purchases an helicopter to have another route to escape in case of a war or revolution event.
+    ///     Purchases a helicopter to have another route to escape in case of a war or revolution event.
     /// </summary>
-    public void PurchasedHelicopter();
+    public void PurchaseHelicopter();
 
     /// <summary>
-    ///     Determines if the player has purchased an helicopter for a possible escape.
+    ///     Determines if the player has purchased a helicopter for a possible escape.
     /// </summary>
-    /// <returns><c>true</c> if the player is has purchased the helicopter; otherwise, <c>false</c>.</returns>
+    /// <returns><c>true</c> if the player has purchased the helicopter; otherwise, <c>false</c>.</returns>
     public bool HasPlayerPurchasedHelicopter();
 
     /// <summary>
@@ -805,17 +805,17 @@ public class Engine : IEngine
     }
 
     /// <summary>
-    ///     Purchases an helicopter for a possible escape in revolution or war scenarios.
+    ///     Purchases a helicopter for a possible escape in revolution or war scenarios.
     /// </summary>
-    public void PurchasedHelicopter()
+    public void PurchaseHelicopter()
     {
         _governmentService.PurchaseHelicopter();
     }
 
     /// <summary>
-    ///     Determines if the player has purchased an helicopter for a possible escape.
+    ///     Determines if the player has purchased a helicopter for a possible escape.
     /// </summary>
-    /// <returns><c>true</c> if the player is has purchased the helicopter; otherwise, <c>false</c>.</returns>
+    /// <returns><c>true</c> if the player has purchased the helicopter; otherwise, <c>false</c>.</returns>
     public bool HasPlayerPurchasedHelicopter()
     {
         return _governmentService.HasPlayerPurchasedHelicopter();

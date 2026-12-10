@@ -55,7 +55,7 @@ public class GovernmentService : IGovernmentService
     }
 
     /// <summary>
-    ///     Purchases an helicopter to have another route to escape in case of a war or revolution event.
+    ///     Purchases a helicopter to have another route to escape in case of a war or revolution event.
     /// </summary>
     public void PurchaseHelicopter()
     {
@@ -63,9 +63,9 @@ public class GovernmentService : IGovernmentService
     }
 
     /// <summary>
-    ///     Determines if the player has purchased an helicopter for a possible escape.
+    ///     Determines if the player has purchased a helicopter for a possible escape.
     /// </summary>
-    /// <returns><c>true</c> if the player is has purchased the helicopter; otherwise, <c>false</c>.</returns>
+    /// <returns><c>true</c> if the player has purchased the helicopter; otherwise, <c>false</c>.</returns>
     public bool HasPlayerPurchasedHelicopter()
     {
         return _government.HasHelicopter;

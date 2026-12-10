@@ -406,7 +406,7 @@ public class Game
                 {
                     if (decision.DecisionSubType == DecisionSubType.PurchaseHelicopter)
                     {
-                        _engine.PurchasedHelicopter();
+                        _engine.PurchaseHelicopter();
                     }
 
                     _engine.MarkDecisionAsUsed(decision.Text);
