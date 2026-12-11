@@ -73,11 +73,25 @@ header.
   ```bash
   dotnet run --project Src/Dictator/Dictator.csproj
   ```
+  The console edition needs a terminal window of at least 56 × 24 characters. In a smaller window it asks you to
+  enlarge it and starts as soon as you do.
 
 Running locally requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (the exact version is pinned in `global.json`).
 
 The high score is kept between games: the browser edition stores it in the browser's local storage, and the console edition in a
 `Dictator/highscore.txt` file under your local application data folder (for example `%LOCALAPPDATA%` on Windows).
+
+### Replaying a Game
+
+Every console game is driven by a random seed, which is shown in the terminal window's title, for example
+`Dictator (seed 1934865127)`. Pass it back with `--seed` to play the same game again: with the same answers, the
+same events, news and results follow. This is also the easiest way to reproduce a bug.
+
+```bash
+dotnet run --project Src/Dictator/Dictator.csproj -- --seed 1934865127
+```
+
+The seed must be a whole number (`--seed=42` works too). Without `--seed`, a new seed is picked for each run.
 
 ## Project Structure
 
