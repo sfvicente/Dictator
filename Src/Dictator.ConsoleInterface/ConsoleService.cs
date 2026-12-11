@@ -37,8 +37,21 @@ public class ConsoleService : IConsoleService
     private const int ScreenColPadding = 24;
     private const string EmptyLine = "                                ";
 
+    private readonly TerminalSizeGuard _sizeGuard;
+
+    public ConsoleService()
+        : this(new TerminalSizeGuard())
+    {
+    }
+
+    public ConsoleService(TerminalSizeGuard sizeGuard)
+    {
+        _sizeGuard = sizeGuard;
+    }
+
     public void Initialise()
     {
+        _sizeGuard.WaitUntilLargeEnough();
         Console.CursorVisible = false;
         Console.BackgroundColor = ConsoleColor.DarkMagenta;
         Console.Clear();
