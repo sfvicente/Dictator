@@ -103,4 +103,18 @@ public static class ServiceCollectionExtensions
             .AddScoped<IReportService, ReportService>()
             .AddScoped<IRandomService, RandomService>();
     }
+
+    /// <summary>
+    ///     Makes the game's random numbers follow the given seed, replacing the unpredictable sequence that
+    ///     <see cref="AddDictatorGame"/> registers. Call it after <see cref="AddDictatorGame"/>.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="seed">The seed to play with.</param>
+    /// <returns>The same service collection, for chaining.</returns>
+    public static IServiceCollection AddGameSeed(this IServiceCollection services, GameSeed seed)
+    {
+        return services
+            .AddSingleton(seed)
+            .AddScoped<IRandomService>(_ => new RandomService(seed.Value));
+    }
 }

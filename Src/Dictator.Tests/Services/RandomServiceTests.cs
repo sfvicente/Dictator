@@ -30,4 +30,29 @@ public class RandomServiceTests
         Assert.That(result, Is.GreaterThanOrEqualTo(minValue));
         Assert.That(result, Is.LessThan(maxValue));
     }
+
+    private static int[] Draw(RandomService randomService)
+    {
+        int[] values = new int[20];
+
+        for (int i = 0; i < values.Length; i += 2)
+        {
+            values[i] = randomService.Next(1000);
+            values[i + 1] = randomService.Next(-50, 50);
+        }
+
+        return values;
+    }
+
+    [Test]
+    public void Constructor_WithTheSameSeed_ProducesTheSameSequence()
+    {
+        Assert.That(Draw(new RandomService(42)), Is.EqualTo(Draw(new RandomService(42))));
+    }
+
+    [Test]
+    public void Constructor_WithDifferentSeeds_ProducesDifferentSequences()
+    {
+        Assert.That(Draw(new RandomService(42)), Is.Not.EqualTo(Draw(new RandomService(43))));
+    }
 }
