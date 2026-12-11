@@ -106,4 +106,25 @@ public class TerminalSizeGuard
             _pause();
         }
     }
+
+    /// <summary>
+    ///     Moves the cursor, and if the window has been made too small for the move, waits until the player enlarges it
+    ///     and then moves it again. A move that fails while the window is large enough is a genuine error and is not
+    ///     retried.
+    /// </summary>
+    /// <param name="moveCursor">The cursor move, such as a call to <see cref="Console.SetCursorPosition(int, int)"/>.</param>
+    /// <param name="afterWaiting">Runs once the window is large enough again, before the move is retried, for example
+    /// to clear away the message.</param>
+    public void MoveCursor(Action moveCursor, Action afterWaiting = null)
+    {
+        try
+        {
+            moveCursor();
+        }
+        catch (ArgumentOutOfRangeException) when (WaitUntilLargeEnough())
+        {
+            afterWaiting?.Invoke();
+            moveCursor();
+        }
+    }
 }

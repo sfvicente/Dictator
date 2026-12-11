@@ -144,7 +144,7 @@ public class ConsoleService : IConsoleService
     /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 0.</param>
     public void SetCursorPosition(int left, int top)
     {
-        Console.SetCursorPosition(ScreenColPadding + left - 1, top - 1);
+        MoveCursor(ScreenColPadding + left - 1, top - 1);
     }
 
     /// <summary>
@@ -194,7 +194,26 @@ public class ConsoleService : IConsoleService
             throw new ArgumentOutOfRangeException(nameof(row));
         }
 
-        Console.SetCursorPosition(ScreenColPadding + column, row);
+        MoveCursor(ScreenColPadding + column, row);
+    }
+
+    /// <summary>
+    ///     Moves the cursor to a window position. If the player has shrunk the window below the size the game needs,
+    ///     it waits for them to enlarge it, then repaints the background that the waiting message replaced.
+    /// </summary>
+    private void MoveCursor(int windowColumn, int windowRow)
+    {
+        _sizeGuard.MoveCursor(
+            () => Console.SetCursorPosition(windowColumn, windowRow),
+            afterWaiting: () =>
+            {
+                ConsoleColor previousBackgroundColor = Console.BackgroundColor;
+
+                Console.CursorVisible = false;
+                Console.BackgroundColor = ConsoleColor.DarkMagenta;
+                Console.Clear();
+                Console.BackgroundColor = previousBackgroundColor;
+            });
     }
 
     /// <summary>

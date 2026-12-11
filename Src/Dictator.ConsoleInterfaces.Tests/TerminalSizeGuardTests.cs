@@ -86,6 +86,59 @@ public class TerminalSizeGuardTests
     }
 
     [Test]
+    public void MoveCursor_WhenTheMoveFits_MovesOnceWithoutWaiting()
+    {
+        TerminalSizeGuard guard = CreateGuard((80, 25));
+        int moves = 0;
+        bool repainted = false;
+
+        guard.MoveCursor(() => moves++, () => repainted = true);
+
+        Assert.That(moves, Is.EqualTo(1));
+        Assert.That(repainted, Is.False);
+        Assert.That(_messages, Is.Empty);
+    }
+
+    [Test]
+    public void MoveCursor_WhenTheWindowWasShrunk_WaitsRepaintsAndMovesAgain()
+    {
+        TerminalSizeGuard guard = CreateGuard((40, 20), (40, 20), (80, 25));
+        var calls = new List<string>();
+
+        guard.MoveCursor(
+            () =>
+            {
+                calls.Add("move");
+                if (calls.Count == 1)
+                {
+                    throw new ArgumentOutOfRangeException("left");
+                }
+            },
+            () => calls.Add("repaint"));
+
+        Assert.That(calls, Is.EqualTo(new[] { "move", "repaint", "move" }));
+        Assert.That(_messages, Has.Count.EqualTo(1));
+        Assert.That(_pauses, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void MoveCursor_WhenTheMoveFailsInALargeEnoughWindow_LetsTheErrorThrough()
+    {
+        TerminalSizeGuard guard = CreateGuard((80, 25));
+        int moves = 0;
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            guard.MoveCursor(() =>
+            {
+                moves++;
+                throw new ArgumentOutOfRangeException("top");
+            }));
+
+        Assert.That(moves, Is.EqualTo(1));
+        Assert.That(_messages, Is.Empty);
+    }
+
+    [Test]
     public void WaitUntilLargeEnough_WhenThereIsNoWindowToMeasure_ReturnsWithoutWaiting()
     {
         var guard = new TerminalSizeGuard(
