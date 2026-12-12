@@ -8,11 +8,11 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class DecisionServiceTests
 {
-    private Mock<IGameState> _gameStateMock;
-    private Mock<IAccountService> _accountServiceMock;
-    private Mock<IGroupService> _groupServiceMock;
-    private DecisionService _decisionService;
-    private Decision[] _sampleDecisions;
+    private Mock<IGameState> _gameStateMock = null!;
+    private Mock<IAccountService> _accountServiceMock = null!;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private DecisionService _decisionService = null!;
+    private Decision[] _sampleDecisions = null!;
 
     [SetUp]
     public void SetUp()

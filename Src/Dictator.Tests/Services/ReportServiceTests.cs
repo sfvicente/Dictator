@@ -6,11 +6,11 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class ReportServiceTests
 {
-    private Mock<IAccountService> _mockAccountService;
-    private Mock<IGroupService> _mockGroupService;
-    private Mock<IStatsService> _mockPopularityService;
-    private Mock<IGovernmentService> _mockGovernmentService;
-    private ReportService _reportService;
+    private Mock<IAccountService> _mockAccountService = null!;
+    private Mock<IGroupService> _mockGroupService = null!;
+    private Mock<IStatsService> _mockPopularityService = null!;
+    private Mock<IGovernmentService> _mockGovernmentService = null!;
+    private ReportService _reportService = null!;
 
     [SetUp]
     public void Setup()

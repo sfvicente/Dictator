@@ -7,24 +7,24 @@ namespace Dictator.Core.Tests;
 [TestFixture]
 public class EngineTests
 {
-    private Mock<IGameState> _gameStateMock;
-    private Mock<IStateManagementService> _stateManagementServiceMock;
-    private Mock<IAccountService> _accountServiceMock;
-    private Mock<IStatsService> _statsServiceMock;
-    private Mock<IGovernmentService> _governmentServiceMock;
-    private Mock<IGroupService> _groupServiceMock;
-    private Mock<IReportService> _reportServiceMock;
-    private Mock<IPlotService> _plotServiceMock;
-    private Mock<IDecisionService> _decisionServiceMock;
-    private Mock<IAudienceService> _audienceServiceMock;
-    private Mock<INewsService> _newsServiceMock;
-    private Mock<IRevolutionService> _revolutionServiceMock;
-    private Mock<IScoreService> _scoreServiceMock;
-    private Mock<IEscapeService> _escapeServiceMock;
-    private Mock<IAssassinationService> _assassinationServiceMock;
-    private Mock<ILoanService> _loanServiceMock;
-    private Mock<IWarService> _warServiceMock;
-    private Engine _engine;
+    private Mock<IGameState> _gameStateMock = null!;
+    private Mock<IStateManagementService> _stateManagementServiceMock = null!;
+    private Mock<IAccountService> _accountServiceMock = null!;
+    private Mock<IStatsService> _statsServiceMock = null!;
+    private Mock<IGovernmentService> _governmentServiceMock = null!;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private Mock<IReportService> _reportServiceMock = null!;
+    private Mock<IPlotService> _plotServiceMock = null!;
+    private Mock<IDecisionService> _decisionServiceMock = null!;
+    private Mock<IAudienceService> _audienceServiceMock = null!;
+    private Mock<INewsService> _newsServiceMock = null!;
+    private Mock<IRevolutionService> _revolutionServiceMock = null!;
+    private Mock<IScoreService> _scoreServiceMock = null!;
+    private Mock<IEscapeService> _escapeServiceMock = null!;
+    private Mock<IAssassinationService> _assassinationServiceMock = null!;
+    private Mock<ILoanService> _loanServiceMock = null!;
+    private Mock<IWarService> _warServiceMock = null!;
+    private Engine _engine = null!;
 
     [SetUp]
     public void SetUp()

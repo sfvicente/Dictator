@@ -7,11 +7,11 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class AudienceServiceTests
 {
-    private Mock<IGameState> _gameStateMock;
-    private Mock<IRandomService> _randomServiceMock;
-    private Mock<IAccountService> _accountServiceMock;
-    private Mock<IGroupService> _groupServiceMock;
-    private AudienceService _audienceService;
+    private Mock<IGameState> _gameStateMock = null!;
+    private Mock<IRandomService> _randomServiceMock = null!;
+    private Mock<IAccountService> _accountServiceMock = null!;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private AudienceService _audienceService = null!;
 
     [SetUp]
     public void SetUp()

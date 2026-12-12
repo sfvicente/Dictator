@@ -6,7 +6,7 @@ namespace Dictator.Core.Tests;
 [TestFixture]
 public class GameDataProviderTests
 {
-    private GameDataProvider _provider;
+    private GameDataProvider _provider = null!;
 
     [SetUp]
     public void SetUp()

@@ -5,9 +5,9 @@ namespace Dictator.Core.Services.Tests;
 [TestFixture]
 public class EscapeServiceTests
 {
-    private Mock<IRandomService> _randomServiceMock;
-    private Mock<IGroupService> _groupServiceMock;
-    private EscapeService _escapeService;
+    private Mock<IRandomService> _randomServiceMock = null!;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private EscapeService _escapeService = null!;
 
     [SetUp]
     public void Setup()

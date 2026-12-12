@@ -5,10 +5,10 @@ namespace Dictator.Core.Services.Tests;
 [TestFixture]
 public class AssassinationServiceTests
 {
-    private Mock<IRandomService> _randomServiceMock;
-    private Mock<IGroupService> _groupServiceMock;
-    private Mock<IStatsService> _statsServiceMock;
-    private AssassinationService _assassinationService;
+    private Mock<IRandomService> _randomServiceMock = null!;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private Mock<IStatsService> _statsServiceMock = null!;
+    private AssassinationService _assassinationService = null!;
 
     [SetUp]
     public void Setup()

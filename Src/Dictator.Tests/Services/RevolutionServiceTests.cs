@@ -7,12 +7,12 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class RevolutionServiceTests
 {
-    private Mock<IRandomService> _randomServiceMock;
-    private Mock<IGroupService> _groupServiceMock;
-    private Mock<IStatsService> _statsServiceMock;
-    private Mock<IGovernmentService> _governmentServiceMock;
-    private Mock<IRevolution> _revolutionMock;
-    private RevolutionService _revolutionService;
+    private Mock<IRandomService> _randomServiceMock = null!;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private Mock<IStatsService> _statsServiceMock = null!;
+    private Mock<IGovernmentService> _governmentServiceMock = null!;
+    private Mock<IRevolution> _revolutionMock = null!;
+    private RevolutionService _revolutionService = null!;
 
     [SetUp]
     public void SetUp()
@@ -39,7 +39,7 @@ public class RevolutionServiceTests
 
         _groupServiceMock
             .Setup(g => g.GetGroups())
-            .Returns([group, null, null, null, null, null]);
+            .Returns([group, null!, null!, null!, null!, null!]);
         _randomServiceMock
             .SetupSequence(r => r.Next(3))
             .Returns(0)
@@ -114,7 +114,7 @@ public class RevolutionServiceTests
         // Arrange
         _revolutionMock
             .SetupGet(r => r.RevolutionaryGroup)
-            .Returns((Group)null);
+            .Returns((Group?)null);
 
         // Act
         var result = _revolutionService.GetRevolutionary();

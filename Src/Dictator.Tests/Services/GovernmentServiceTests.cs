@@ -6,9 +6,9 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class GovernmentServiceTests
 {
-    private Mock<IRandomService> _randomServiceMock;
-    private IGovernment _government;
-    private GovernmentService _governmentService;
+    private Mock<IRandomService> _randomServiceMock = null!;
+    private IGovernment _government = null!;
+    private GovernmentService _governmentService = null!;
 
     [SetUp]
     public void SetUp()

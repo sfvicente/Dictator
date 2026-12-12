@@ -5,7 +5,7 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class RandomServiceTests
 {
-    private RandomService _randomService;
+    private RandomService _randomService = null!;
 
     [SetUp]
     public void Setup()

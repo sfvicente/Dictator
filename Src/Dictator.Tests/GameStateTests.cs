@@ -7,7 +7,7 @@ namespace Dictator.Core.Tests;
 [TestFixture]
 public class GameStateTests
 {
-    private GameState _gameState;
+    private GameState _gameState = null!;
 
     [SetUp]
     public void SetUp()

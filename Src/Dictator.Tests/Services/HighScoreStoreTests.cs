@@ -7,7 +7,7 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class HighScoreStoreTests
 {
-    private string _tempDirectory;
+    private string _tempDirectory = null!;
 
     [SetUp]
     public void SetUp()

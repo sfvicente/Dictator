@@ -6,13 +6,13 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class LoanServiceTests
 {
-    private Mock<IRandomService> _randomMock;
-    private Mock<IStateManagementService> _stateManagementServiceMock;
-    private Mock<IStatsService> _statsServiceMock;
-    private Mock<IGovernmentService> _governmentMock;
-    private Mock<IGroupService> _groupServiceMock;
-    private Mock<IAccountService> _accountServiceMock;
-    private LoanService _loanService;
+    private Mock<IRandomService> _randomMock = null!;
+    private Mock<IStateManagementService> _stateManagementServiceMock = null!;
+    private Mock<IStatsService> _statsServiceMock = null!;
+    private Mock<IGovernmentService> _governmentMock = null!;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private Mock<IAccountService> _accountServiceMock = null!;
+    private LoanService _loanService = null!;
 
     [SetUp]
     public void Setup()

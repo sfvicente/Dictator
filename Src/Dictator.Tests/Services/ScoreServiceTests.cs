@@ -6,11 +6,11 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class ScoreServiceTests
 {
-    private Mock<IGroupService> _groupServiceMock;
-    private Mock<IGovernmentService> _governmentServiceMock;
-    private Mock<IAccountService> _accountServiceMock;
-    private Mock<IHighScoreStore> _highScoreStoreMock;
-    private ScoreService _scoreService;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private Mock<IGovernmentService> _governmentServiceMock = null!;
+    private Mock<IAccountService> _accountServiceMock = null!;
+    private Mock<IHighScoreStore> _highScoreStoreMock = null!;
+    private ScoreService _scoreService = null!;
 
     [SetUp]
     public void SetUp()

@@ -7,11 +7,11 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class NewsServiceTests
 {
-    private Mock<IGameState> _gameStateMock;
-    private Mock<IRandomService> _randomServiceMock;
-    private Mock<IGroupService> _groupServiceMock;
-    private Mock<IAccountService> _accountServiceMock;
-    private NewsService _newsService;
+    private Mock<IGameState> _gameStateMock = null!;
+    private Mock<IRandomService> _randomServiceMock = null!;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private Mock<IAccountService> _accountServiceMock = null!;
+    private NewsService _newsService = null!;
 
     [SetUp]
     public void Setup()

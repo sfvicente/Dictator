@@ -7,10 +7,10 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class PlotServiceTests
 {
-    private Mock<IGroupService> _groupServiceMock;
-    private Mock<IStatsService> _statsServiceMock;
-    private Mock<IGovernmentService> _governmentServiceMock;
-    private PlotService _plotService;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private Mock<IStatsService> _statsServiceMock = null!;
+    private Mock<IGovernmentService> _governmentServiceMock = null!;
+    private PlotService _plotService = null!;
 
     [SetUp]
     public void SetUp()

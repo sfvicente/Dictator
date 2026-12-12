@@ -6,10 +6,10 @@ namespace Dictator.Core.Tests.Services;
 [TestFixture]
 public class WarServiceTests
 {
-    private Mock<IRandomService> _randomMock;
-    private Mock<IGroupService> _groupServiceMock;
-    private Mock<IStatsService> _statsServiceMock;
-    private WarService _warService;
+    private Mock<IRandomService> _randomMock = null!;
+    private Mock<IGroupService> _groupServiceMock = null!;
+    private Mock<IStatsService> _statsServiceMock = null!;
+    private WarService _warService = null!;
 
     [SetUp]
     public void Setup()
