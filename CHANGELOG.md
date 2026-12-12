@@ -1,0 +1,38 @@
+# Changelog
+
+Notable changes to Dictator are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+The project has no tagged releases yet, so everything is listed under Unreleased. Changes made before December 2026
+are in the git history.
+
+## [Unreleased]
+
+### Added
+
+- `--seed` option for the console edition, so a game can be replayed exactly. The seed in use is shown in the terminal
+  window's title.
+- Playwright browser smoke tests for the web edition, run in CI before every GitHub Pages deploy.
+- Code coverage collected on every CI run, with a summary on the run page and an HTML report as an artifact.
+
+### Changed
+
+- All projects target .NET 10, with the SDK pinned in `global.json`. Test tooling was updated to current releases.
+- A new game is reset only through `GameState.Initialise`, so starting values are defined in one place.
+- Clearer names: `Engine.PurchaseHelicopter` (was `PurchasedHelicopter`) and the session `HighScore` (was `LastScore`).
+- Nullable reference checks are on in the core tests project.
+- The README covers controls, the project structure, building, testing, coverage and replaying a game.
+
+### Fixed
+
+- The console edition no longer crashes in a terminal smaller than 56 × 24. It asks for a larger window and waits,
+  including when the window is shrunk during a game.
+- Centred text is placed at the true centre of the 32-column screen instead of one column to the left.
+- Web edition: held-down keys no longer repeat, a key pressed early can no longer answer a decision that has not been
+  shown yet, and a crash in the game loop now shows Blazor's error banner instead of freezing the game.
+- Decision option numbers below 1 are rejected instead of reading outside the option list.
+- The group catalog was defined twice; it now lives in one place.
+- Typos and misleading comments in the web edition's keyboard hint and the assassination rules.
+
+### Security
+
+- ASP.NET Core and Microsoft.Extensions packages updated to 10.0.16, which fixes CVE-2026-136568
+  (GHSA-rqwp-67g9-2w53), a high-severity denial-of-service vulnerability in Microsoft.Extensions.Validation.
