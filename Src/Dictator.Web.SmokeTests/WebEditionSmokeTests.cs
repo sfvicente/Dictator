@@ -151,6 +151,100 @@ public class WebEditionSmokeTests
         Assert.That(_pageErrors, Is.Empty, "Unhandled page errors: " + string.Join(" | ", _pageErrors));
     }
 
+    [Test]
+    public async Task SeedInTheAddress_IsUsedAndShownWithAReplayLink()
+    {
+        await _page.GotoAsync(_host!.BaseUrl + "?seed=42");
+        await _page.WaitForSelectorAsync(CanvasSelector, new PageWaitForSelectorOptions { Timeout = 60_000 });
+
+        ILocator seedNote = _page.Locator(".seed-note");
+        await seedNote.WaitForAsync(new LocatorWaitForOptions { Timeout = 60_000 });
+
+        Assert.That(await seedNote.Locator(".seed-value").InnerTextAsync(), Is.EqualTo("42"));
+        Assert.That(await seedNote.Locator("a").GetAttributeAsync("href"), Does.EndWith("/?seed=42"));
+        Assert.That(_pageErrors, Is.Empty, "Unhandled page errors: " + string.Join(" | ", _pageErrors));
+    }
+
+    [Test]
+    public async Task SameSeedAndSameKeys_PlayOutTheSameGame()
+    {
+        string[] firstGame = await PlayRecordingScreensAsync(seed: 42);
+        string[] secondGame = await PlayRecordingScreensAsync(seed: 42);
+
+        Assert.That(firstGame.Distinct().Count(), Is.GreaterThan(5), "The key presses should move through several screens.");
+        Assert.That(secondGame, Is.EqualTo(firstGame), "Two games with the same seed and keys should show the same screens.");
+        Assert.That(_pageErrors, Is.Empty, "Unhandled page errors: " + string.Join(" | ", _pageErrors));
+    }
+
+    /// <summary>
+    ///     Loads the game with a seed in a fresh page, presses a fixed sequence of keys and returns the text on the
+    ///     screen after each one. Each key is pressed only once the screen has stopped changing, so the result does not
+    ///     depend on timing.
+    /// </summary>
+    private async Task<string[]> PlayRecordingScreensAsync(int seed)
+    {
+        // Wrap spectrumDisplay.render before the page defines it: Blazor caches the function on its first call.
+        const string recordScreenText = @"(() => {
+            const state = window.__screen = { text: '', renders: 0 };
+            let display;
+            Object.defineProperty(window, 'spectrumDisplay', {
+                configurable: true,
+                get() { return display; },
+                set(value) {
+                    const render = value.render;
+                    value.render = (buffer, border) => {
+                        let text = '';
+                        for (let i = 0; i < buffer.length; i++) {
+                            text += String.fromCharCode(buffer[i] & 0xFFFF) + (i % 32 === 31 ? '\n' : '');
+                        }
+                        state.text = text;
+                        state.renders++;
+                        return render(buffer, border);
+                    };
+                    display = value;
+                }
+            });
+        })();";
+
+        IPage page = await _browser!.NewPageAsync();
+        page.PageError += (_, message) => _pageErrors.Add(message);
+
+        try
+        {
+            await page.AddInitScriptAsync(recordScreenText);
+            await page.GotoAsync($"{_host!.BaseUrl}?seed={seed}");
+            await page.WaitForSelectorAsync(CanvasSelector, new PageWaitForSelectorOptions { Timeout = 60_000 });
+            await WaitForScreenToSettleAsync(page);
+
+            string[] keys = ["Space", "Space", "Space", "Space", "Space", "y", "1", "Space", "n", "2", "Space", "y",
+                "Space", "3", "n", "Space", "y", "Space", "1", "Space", "n", "Space", "y", "Space", "Space"];
+            var screens = new List<string>();
+
+            foreach (string key in keys)
+            {
+                await page.Keyboard.PressAsync(key);
+                await WaitForScreenToSettleAsync(page);
+                screens.Add(await page.EvaluateAsync<string>("() => window.__screen.text"));
+            }
+
+            return screens.ToArray();
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
+    }
+
+    /// <summary>
+    ///     Waits until the game has drawn nothing new for a while, which means it is waiting for the next key.
+    /// </summary>
+    private static Task WaitForScreenToSettleAsync(IPage page) =>
+        page.WaitForFunctionAsync(@"async () => {
+            const before = window.__screen.renders;
+            await new Promise(resolve => setTimeout(resolve, 400));
+            return before > 0 && window.__screen.renders === before;
+        }", null, new PageWaitForFunctionOptions { Timeout = 30_000, PollingInterval = 50 });
+
     private Task<string> GetCanvasSnapshotAsync() =>
         _page.EvaluateAsync<string>("() => document.querySelector('#spectrum-canvas').toDataURL()");
 
