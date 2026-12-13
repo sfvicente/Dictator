@@ -10,6 +10,8 @@ are in the git history.
 
 - `--seed` option for the console edition, so a game can be replayed exactly. The seed in use is shown in the terminal
   window's title.
+- `?seed=` in the web edition's address does the same in the browser. The page shows the seed in use with a link to
+  replay or share the game.
 - Playwright browser smoke tests for the web edition, run in CI before every GitHub Pages deploy.
 - Code coverage collected on every CI run, with a summary on the run page and an HTML report as an artifact.
 

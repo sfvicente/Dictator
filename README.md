@@ -93,6 +93,14 @@ dotnet run --project Src/Dictator/Dictator.csproj -- --seed 1934865127
 
 The seed must be a whole number (`--seed=42` works too). Without `--seed`, a new seed is picked for each run.
 
+The browser edition works the same way through the page address: open
+[https://sfvicente.github.io/Dictator/?seed=42](https://sfvicente.github.io/Dictator/?seed=42) to play seed 42. The seed
+in use is shown under the keyboard, with a **Replay this game** link that you can also share. Without a seed in the
+address, or with one that is not a whole number, a new seed is picked.
+
+In both editions the seed fixes the whole session, so the first game after starting replays exactly; later games in
+the same session continue the same sequence.
+
 ## Project Structure
 
 The game rules are kept separate from the user interface, so both editions share the same engine and the same screens.
