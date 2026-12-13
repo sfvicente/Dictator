@@ -1,0 +1,33 @@
+name: Idea or improvement
+description: Suggest a change to the game, the web edition or the project.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The game follows the 1983 ZX Spectrum original, so changes to its rules or look are weighed against keeping
+        it authentic. Ideas for the web edition, accessibility, tooling and tests are always welcome.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would you like to change or add?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What problem does it solve, or what would it make better?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gameplay
+        - Browser edition
+        - Console edition
+        - Code, tests or tooling
+        - Documentation

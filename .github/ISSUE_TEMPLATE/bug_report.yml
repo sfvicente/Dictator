@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in the game or the code does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. The seed and the keys you pressed are usually enough to replay the game and see
+        the problem: see "Replaying a Game" in the README.
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - Browser (sfvicente.github.io/Dictator)
+        - Browser, run locally
+        - Console
+        - Not about a running game (build, tests, code)
+    validations:
+      required: true
+  - type: input
+    id: seed
+    attributes:
+      label: Game seed
+      description: >-
+        Shown under the keyboard in the browser, or in the terminal window's title in the console edition.
+      placeholder: "1934865127"
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The keys you pressed or the choices you made, in order, as far as you remember them.
+      placeholder: |
+        1. Started a game with ?seed=42
+        2. Asked for a police report (Y)
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Include any error message or a screenshot if you have one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected to happen
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser or terminal, and operating system
+      placeholder: "Firefox 146 on Windows 11, or Windows Terminal on Windows 11"
