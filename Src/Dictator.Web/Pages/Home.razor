@@ -1,6 +1,9 @@
 @page "/"
+@using Dictator.ConsoleInterface
 @using Dictator.Web.Services
 @inject WebSpectrumConsoleService SpectrumConsole
+@inject GameSeed Seed
+@inject NavigationManager Navigation
 @inject WebGameRunner GameRunner
 @inject IJSRuntime JS
 @implements IDisposable
@@ -41,9 +44,20 @@
         Use your keyboard (<strong>Y</strong>, <strong>N</strong>, <strong>1–6</strong>, or <strong>Any Key</strong>) or click the ZX rubber keys above.
         <a href="https://github.com/sfvicente/Dictator" target="_blank" rel="noopener">GitHub Repository</a>
     </p>
+
+    <p class="footer-note seed-note">
+        Game seed <strong class="seed-value">@Seed.Value</strong> ·
+        <a href="@ReplayUri" @onclick="ReplayWithSeed" @onclick:preventDefault>Replay this game</a>
+        (or share the link)
+    </p>
 </div>
 
 @code {
+    private string ReplayUri => WebGameSeed.BuildReplayUri(Navigation.Uri, Seed);
+
+    // A full reload, so the game starts again from the seed instead of carrying on.
+    private void ReplayWithSeed() => Navigation.NavigateTo(ReplayUri, forceLoad: true);
+
     private ElementReference _containerRef;
     private CancellationTokenSource _cts = new();
     private bool _crtScanlines = true;

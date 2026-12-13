@@ -1,3 +1,4 @@
+using System;
 using Dictator.ConsoleInterface.Assassination;
 using Dictator.ConsoleInterface.Common;
 using Dictator.ConsoleInterface.Decisions;
@@ -113,8 +114,20 @@ public static class ServiceCollectionExtensions
     /// <returns>The same service collection, for chaining.</returns>
     public static IServiceCollection AddGameSeed(this IServiceCollection services, GameSeed seed)
     {
+        return services.AddGameSeed(_ => seed);
+    }
+
+    /// <summary>
+    ///     Makes the game's random numbers follow a seed that is only known once the game's services are created, such
+    ///     as one read from the web page's address. Call it after <see cref="AddDictatorGame"/>.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="seedFactory">Works out the seed, once for the life of the application.</param>
+    /// <returns>The same service collection, for chaining.</returns>
+    public static IServiceCollection AddGameSeed(this IServiceCollection services, Func<IServiceProvider, GameSeed> seedFactory)
+    {
         return services
-            .AddSingleton(seed)
-            .AddScoped<IRandomService>(_ => new RandomService(seed.Value));
+            .AddSingleton(seedFactory)
+            .AddScoped<IRandomService>(sp => new RandomService(sp.GetRequiredService<GameSeed>().Value));
     }
 }
