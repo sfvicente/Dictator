@@ -84,7 +84,7 @@ public class ConsoleService : IConsoleService
     /// <summary>
     ///     Writes an empty line of text at a specific row.
     /// </summary>
-    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 0.</param>
+    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 1.</param>
     public void WriteEmptyLineAt(int top)
     {
         WriteAt(1, top, EmptyLine);
@@ -93,7 +93,7 @@ public class ConsoleService : IConsoleService
     /// <summary>
     ///     Writes an empty line of text at a specific row and with a specific background color.
     /// </summary>
-    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 0.</param>
+    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 1.</param>
     /// <param name="backgroundColor">The background color of the line.</param>
     public void WriteEmptyLineAt(int top, ConsoleColor backgroundColor)
     {
@@ -107,8 +107,8 @@ public class ConsoleService : IConsoleService
     /// <summary>
     ///     Writes the specified text to the console at the specified position and with a foreground and background colors.
     /// </summary>
-    /// <param name="left">The column position of the cursor. Columns are numbered from left to right starting at 0.</param>
-    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 0.</param>
+    /// <param name="left">The column position of the cursor. Columns are numbered from left to right starting at 1.</param>
+    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 1.</param>
     /// <param name="text">The text to be written to the screen.</param>
     /// <param name="backgroundColor">The background color of the text.</param>
     /// <param name="foregroundColor">The foreground color of the text.</param>
@@ -127,8 +127,8 @@ public class ConsoleService : IConsoleService
     /// <summary>
     ///     Writes the specified text to the console at the specified position and with a foreground color.
     /// </summary>
-    /// <param name="left">The column position of the cursor. Columns are numbered from left to right starting at 0.</param>
-    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 0.</param>
+    /// <param name="left">The column position of the cursor. Columns are numbered from left to right starting at 1.</param>
+    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 1.</param>
     /// <param name="text">The text to be written to the screen.</param>
     /// <param name="foregroundColor">The foreground color of the text.</param>
     public void WriteAt(int left, int top, string text, ConsoleColor foregroundColor)
@@ -140,8 +140,8 @@ public class ConsoleService : IConsoleService
     /// <summary>
     ///     Sets the position of the cursor in the console screen.
     /// </summary>
-    /// <param name="left">The column position of the cursor. Columns are numbered from left to right starting at 0.</param>
-    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 0.</param>
+    /// <param name="left">The column position of the cursor. Columns are numbered from left to right starting at 1.</param>
+    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 1.</param>
     public void SetCursorPosition(int left, int top)
     {
         MoveCursor(ScreenColPadding + left - 1, top - 1);
@@ -150,13 +150,11 @@ public class ConsoleService : IConsoleService
     /// <summary>
     ///     Writes the text representation of the specified value or values to the screen at the specified position.
     /// </summary>
-    /// <param name="left">The column position of the cursor. Columns are numbered from left to right starting at 0.</param>
-    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 0.</param>
+    /// <param name="left">The column position of the cursor. Columns are numbered from left to right starting at 1.</param>
+    /// <param name="top">The row position of the cursor. Rows are numbered from top to bottom starting at 1.</param>
     /// <param name="text">The text to be written to the screen.</param>
     public void WriteAt(int left, int top, string text)
     {
-        // Validate parameters
-
         SetCursorPosition(left, top);
         Console.Write(SanitizeForConsole(text));
     }
@@ -169,6 +167,13 @@ public class ConsoleService : IConsoleService
         WriteAt(left, top, text);
     }
 
+    /// <summary>
+    ///     Writes the text at a position given as in Sinclair BASIC's PRINT AT: row first, and both counted from 0, unlike
+    ///     <see cref="WriteAt(int, int, string)"/>.
+    /// </summary>
+    /// <param name="row">The row of the first character. Rows are numbered from top to bottom starting at 0.</param>
+    /// <param name="column">The column of the first character. Columns are numbered from left to right starting at 0.</param>
+    /// <param name="text">The text to be written to the screen.</param>
     public void PrintAt(int row, int column, string text)
     {
         SetCursorAt(row, column);
@@ -187,6 +192,12 @@ public class ConsoleService : IConsoleService
         Console.ForegroundColor = previousForegroundColor;
     }
 
+    /// <summary>
+    ///     Sets the position of the cursor as in Sinclair BASIC's PRINT AT: row first, and both counted from 0, unlike
+    ///     <see cref="SetCursorPosition(int, int)"/>.
+    /// </summary>
+    /// <param name="row">The row position of the cursor. Rows are numbered from top to bottom starting at 0.</param>
+    /// <param name="column">The column position of the cursor. Columns are numbered from left to right starting at 0.</param>
     public void SetCursorAt(int row, int column)
     {
         if (row is < 0 or > ScreenRows)
