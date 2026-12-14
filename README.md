@@ -107,11 +107,11 @@ The game rules are kept separate from the user interface, so both editions share
 
 | Folder | Project | Purpose |
 | --- | --- | --- |
-| `Src/Dictator.Engine` | `Dictator.Core` | Game rules and state: groups, petitions, treasury, plots, revolutions, scoring. No UI code. |
+| `Src/Dictator.Core` | `Dictator.Core` | Game rules and state: groups, petitions, treasury, plots, revolutions, scoring. No UI code. |
 | `Src/Dictator.ConsoleInterface` | `Dictator.ConsoleInterface` | Every screen and dialog, drawn through an `IConsoleService` abstraction, plus the terminal implementation of it and the console game loop. |
 | `Src/Dictator` | `Dictator` | Console edition: the application entry point and dependency injection setup. |
 | `Src/Dictator.Web` | `Dictator.Web` | Browser edition (Blazor WebAssembly): an `IConsoleService` that draws on a ZX Spectrum-style canvas, and an async version of the game loop. |
-| `Src/Dictator.Tests` | `Dictator.Core.Tests` | Unit tests for the game rules. |
+| `Src/Dictator.Core.Tests` | `Dictator.Core.Tests` | Unit tests for the game rules. |
 | `Src/Dictator.ConsoleInterfaces.Tests` | `Dictator.ConsoleInterfaces.Tests` | Unit tests for the screens, the game loop and the web edition's services. |
 | `Src/Dictator.Web.SmokeTests` | `Dictator.Web.SmokeTests` | Browser smoke tests that load the published web edition in headless Chromium. |
 

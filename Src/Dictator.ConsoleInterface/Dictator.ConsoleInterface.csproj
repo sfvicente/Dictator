@@ -9,7 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Dictator.Engine\Dictator.Core.csproj" />
+    <ProjectReference Include="..\Dictator.Core\Dictator.Core.csproj" />
   </ItemGroup>
 
 </Project>

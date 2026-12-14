@@ -7,9 +7,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Dictator.ConsoleInterface",
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Dictator", "Dictator\Dictator.csproj", "{AA675D0E-3CA0-4FE2-9CE0-DCA12E0D501A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Dictator.Core", "Dictator.Engine\Dictator.Core.csproj", "{B0C6CF28-AA53-481F-B892-22CC4C750058}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Dictator.Core", "Dictator.Core\Dictator.Core.csproj", "{B0C6CF28-AA53-481F-B892-22CC4C750058}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Dictator.Core.Tests", "Dictator.Tests\Dictator.Core.Tests.csproj", "{68203B7D-4FAE-4031-AE84-169CEC3402C7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Dictator.Core.Tests", "Dictator.Core.Tests\Dictator.Core.Tests.csproj", "{68203B7D-4FAE-4031-AE84-169CEC3402C7}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dictator.ConsoleInterfaces.Tests", "Dictator.ConsoleInterfaces.Tests\Dictator.ConsoleInterfaces.Tests.csproj", "{1D485866-F72B-49A7-B5C2-CD3FCF7EFD6F}"
 EndProject
