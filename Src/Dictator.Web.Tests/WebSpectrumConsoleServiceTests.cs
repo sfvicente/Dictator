@@ -1,7 +1,7 @@
 using Dictator.Web;
 using Dictator.Web.Services;
 
-namespace Dictator.ConsoleInterfaces.Tests.Spectrum;
+namespace Dictator.Web.Tests;
 
 [TestFixture]
 public class WebSpectrumConsoleServiceTests

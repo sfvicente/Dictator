@@ -5,7 +5,7 @@ using Dictator.Web.Services;
 using Microsoft.JSInterop;
 using Microsoft.JSInterop.Infrastructure;
 
-namespace Dictator.ConsoleInterfaces.Tests.Spectrum;
+namespace Dictator.Web.Tests;
 
 [TestFixture]
 public class WebGameRunnerTests

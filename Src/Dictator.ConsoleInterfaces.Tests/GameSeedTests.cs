@@ -1,7 +1,6 @@
 using System;
 using Dictator.ConsoleInterface;
 using Dictator.Core.Services;
-using Dictator.Web.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Dictator.ConsoleInterfaces.Tests;
@@ -65,7 +64,7 @@ public class GameSeedTests
     {
         var services = new ServiceCollection();
         services.AddDictatorGame().AddGameSeed(new GameSeed(42));
-        services.AddScoped<IConsoleService, WebSpectrumConsoleService>();
+        services.AddScoped<IConsoleService, ConsoleService>();
 
         using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions
         {

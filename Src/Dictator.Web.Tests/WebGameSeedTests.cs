@@ -3,7 +3,7 @@ using Dictator.Core.Services;
 using Dictator.Web.Services;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dictator.ConsoleInterfaces.Tests.Spectrum;
+namespace Dictator.Web.Tests;
 
 [TestFixture]
 public class WebGameSeedTests

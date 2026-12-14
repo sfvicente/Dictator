@@ -2,7 +2,6 @@ using Dictator.ConsoleInterface;
 using Dictator.Core;
 using Dictator.Core.Models;
 using Dictator.Core.Services;
-using Dictator.Web.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Dictator.ConsoleInterfaces.Tests;
@@ -15,7 +14,7 @@ public class ServiceCollectionExtensionsTests
     {
         var services = new ServiceCollection();
         services.AddDictatorGame();
-        services.AddScoped<IConsoleService, WebSpectrumConsoleService>();
+        services.AddScoped<IConsoleService, ConsoleService>();
 
         using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions
         {
@@ -38,7 +37,7 @@ public class ServiceCollectionExtensionsTests
     {
         var services = new ServiceCollection();
         services.AddDictatorGame();
-        services.AddScoped<IConsoleService, WebSpectrumConsoleService>();
+        services.AddScoped<IConsoleService, ConsoleService>();
 
         using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions
         {
@@ -54,7 +53,7 @@ public class ServiceCollectionExtensionsTests
     {
         var services = new ServiceCollection();
         services.AddDictatorGame();
-        services.AddScoped<IConsoleService, WebSpectrumConsoleService>();
+        services.AddScoped<IConsoleService, ConsoleService>();
 
         using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions
         {
