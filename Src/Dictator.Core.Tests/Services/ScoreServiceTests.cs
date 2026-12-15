@@ -41,14 +41,14 @@ public class ScoreServiceTests
         Score score = _scoreService.GetCurrentScore();
 
         // Assert
-        Assert.AreEqual(50, score.TotalPopularity);
-        Assert.AreEqual(12, score.MonthsInOffice);
-        Assert.AreEqual(36, score.PointsForMonthsInOffice);  // 12 * 3
-        Assert.AreEqual(1000, score.MoneyGrabbed);
-        Assert.AreEqual(100, score.PointsForMoneyGrabbing);  // 1000 / 10
-        Assert.AreEqual(200, score.HighestScore);
-        Assert.AreEqual(10, score.PointsForStayingAlive);
-        Assert.AreEqual(50 + 36 + 100 + 10, score.TotalScore);
+        Assert.That(score.TotalPopularity, Is.EqualTo(50));
+        Assert.That(score.MonthsInOffice, Is.EqualTo(12));
+        Assert.That(score.PointsForMonthsInOffice, Is.EqualTo(36));  // 12 * 3
+        Assert.That(score.MoneyGrabbed, Is.EqualTo(1000));
+        Assert.That(score.PointsForMoneyGrabbing, Is.EqualTo(100));  // 1000 / 10
+        Assert.That(score.HighestScore, Is.EqualTo(200));
+        Assert.That(score.PointsForStayingAlive, Is.EqualTo(10));
+        Assert.That(score.TotalScore, Is.EqualTo(50 + 36 + 100 + 10));
     }
 
     [Test]
@@ -65,13 +65,13 @@ public class ScoreServiceTests
         Score score = _scoreService.GetCurrentScore();
 
         // Assert
-        Assert.AreEqual(20, score.TotalPopularity);
-        Assert.AreEqual(5, score.MonthsInOffice);
-        Assert.AreEqual(15, score.PointsForMonthsInOffice);
-        Assert.AreEqual(300, score.MoneyGrabbed);
-        Assert.AreEqual(0, score.PointsForMoneyGrabbing);
-        Assert.AreEqual(0, score.PointsForStayingAlive);
-        Assert.AreEqual(35, score.TotalScore);
+        Assert.That(score.TotalPopularity, Is.EqualTo(20));
+        Assert.That(score.MonthsInOffice, Is.EqualTo(5));
+        Assert.That(score.PointsForMonthsInOffice, Is.EqualTo(15));
+        Assert.That(score.MoneyGrabbed, Is.EqualTo(300));
+        Assert.That(score.PointsForMoneyGrabbing, Is.EqualTo(0));
+        Assert.That(score.PointsForStayingAlive, Is.EqualTo(0));
+        Assert.That(score.TotalScore, Is.EqualTo(35));
     }
 
     [Test]
@@ -85,7 +85,7 @@ public class ScoreServiceTests
         int highScore = _scoreService.GetCurrentHighScore();
 
         // Assert
-        Assert.AreEqual(lastHighScore, highScore);
+        Assert.That(highScore, Is.EqualTo(lastHighScore));
     }
 
     [Test]
@@ -136,6 +136,6 @@ public class ScoreServiceTests
         int highScore = _scoreService.GetCurrentHighScore();
 
         // Assert
-        Assert.AreEqual(310, highScore);
+        Assert.That(highScore, Is.EqualTo(310));
     }
 }

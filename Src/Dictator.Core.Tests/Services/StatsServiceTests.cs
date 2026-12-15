@@ -48,7 +48,7 @@ public class StatsServiceTests
         bool result = _statsService.DoesPoliceHatePlayer();
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
     }
 
     [Test]
@@ -64,7 +64,7 @@ public class StatsServiceTests
         bool result = _statsService.DoesPoliceHatePlayer();
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [Test]
@@ -80,7 +80,7 @@ public class StatsServiceTests
         bool result = _statsService.IsPoliceUnableToProtectPlayer();
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
     }
 
     [Test]
@@ -96,7 +96,7 @@ public class StatsServiceTests
         bool result = _statsService.IsPoliceUnableToProtectPlayer();
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [Test]
@@ -109,7 +109,7 @@ public class StatsServiceTests
         int result = _statsService.GetPlayerStrength();
 
         // Assert
-        Assert.AreEqual(5, result);
+        Assert.That(result, Is.EqualTo(5));
     }
 
     [Test]
@@ -122,7 +122,7 @@ public class StatsServiceTests
         _statsService.IncreaseBodyguard();
 
         // Assert
-        Assert.AreEqual(7, _statsService.PlayerStrength);
+        Assert.That(_statsService.PlayerStrength, Is.EqualTo(7));
     }
 
     [Test]
@@ -135,7 +135,7 @@ public class StatsServiceTests
         _statsService.DecreasePlayerStrength();
 
         // Assert
-        Assert.AreEqual(4, _statsService.PlayerStrength);
+        Assert.That(_statsService.PlayerStrength, Is.EqualTo(4));
     }
 
     [Test]
@@ -148,7 +148,7 @@ public class StatsServiceTests
         _statsService.DecreasePlayerStrength();
 
         // Assert
-        Assert.AreEqual(0, _statsService.PlayerStrength);
+        Assert.That(_statsService.PlayerStrength, Is.EqualTo(0));
     }
 
     [Test]
@@ -172,7 +172,7 @@ public class StatsServiceTests
         int result = _statsService.CalculateRitimbaStrength();
 
         // Assert
-        Assert.AreEqual(55, result);
+        Assert.That(result, Is.EqualTo(55));
     }
 
     [Test]
@@ -195,6 +195,6 @@ public class StatsServiceTests
         int result = _statsService.CalculateLeftotoStrength();
 
         // Assert
-        Assert.AreEqual(60, result);
+        Assert.That(result, Is.EqualTo(60));
     }
 }

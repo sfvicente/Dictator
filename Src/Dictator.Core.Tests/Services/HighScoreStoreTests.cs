@@ -29,13 +29,13 @@ public class HighScoreStoreTests
     {
         var store = new InMemoryHighScoreStore();
 
-        Assert.AreEqual(0, store.LoadHighScore());
+        Assert.That(store.LoadHighScore(), Is.EqualTo(0));
 
         store.SaveHighScore(120);
-        Assert.AreEqual(120, store.LoadHighScore());
+        Assert.That(store.LoadHighScore(), Is.EqualTo(120));
 
         store.SaveHighScore(80);
-        Assert.AreEqual(120, store.LoadHighScore());
+        Assert.That(store.LoadHighScore(), Is.EqualTo(120));
     }
 
     [Test]
@@ -44,7 +44,7 @@ public class HighScoreStoreTests
         string filePath = Path.Combine(_tempDirectory, "nested", "highscore.txt");
         var store = new FileHighScoreStore(filePath);
 
-        Assert.AreEqual(0, store.LoadHighScore());
+        Assert.That(store.LoadHighScore(), Is.EqualTo(0));
     }
 
     [Test]
@@ -56,7 +56,7 @@ public class HighScoreStoreTests
         writerStore.SaveHighScore(275);
 
         var readerStore = new FileHighScoreStore(filePath);
-        Assert.AreEqual(275, readerStore.LoadHighScore());
+        Assert.That(readerStore.LoadHighScore(), Is.EqualTo(275));
     }
 
     [Test]
@@ -68,6 +68,6 @@ public class HighScoreStoreTests
 
         var store = new FileHighScoreStore(filePath);
 
-        Assert.AreEqual(0, store.LoadHighScore());
+        Assert.That(store.LoadHighScore(), Is.EqualTo(0));
     }
 }

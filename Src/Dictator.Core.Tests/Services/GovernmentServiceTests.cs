@@ -25,7 +25,7 @@ public class GovernmentServiceTests
         _governmentService.AdvanceMonth();
         _governmentService.AdvanceMonth();
 
-        Assert.AreEqual(2, _governmentService.GetMonth());
+        Assert.That(_governmentService.GetMonth(), Is.EqualTo(2));
     }
 
     [Test]
@@ -33,7 +33,7 @@ public class GovernmentServiceTests
     {
         _governmentService.PurchaseHelicopter();
 
-        Assert.IsTrue(_governmentService.HasPlayerPurchasedHelicopter());
+        Assert.That(_governmentService.HasPlayerPurchasedHelicopter(), Is.True);
     }
 
     [Test]
@@ -41,7 +41,7 @@ public class GovernmentServiceTests
     {
         _governmentService.KillPlayer();
 
-        Assert.IsFalse(_governmentService.IsPlayerAlive());
+        Assert.That(_governmentService.IsPlayerAlive(), Is.False);
     }
 
     [Test]
@@ -51,7 +51,7 @@ public class GovernmentServiceTests
 
         _governmentService.SetMonthlyRevolutionStrength();
 
-        Assert.AreEqual(12, _governmentService.GetMonthlyRevolutionStrength());
+        Assert.That(_governmentService.GetMonthlyRevolutionStrength(), Is.EqualTo(12));
     }
 
     [Test]

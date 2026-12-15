@@ -28,11 +28,11 @@ public class AccountServiceTests
         SwissBankAccountTransfer transfer = _accountService.TransferToSwissBankAccount();
 
         // Assert
-        Assert.AreEqual(1000, transfer.TreasuryPreviousBalance);
-        Assert.AreEqual(500, transfer.AmountStolen);
-        Assert.AreEqual(500, _accountService.GetTreasuryBalance());
-        Assert.AreEqual(500, _accountService.GetSwissBankAccountBalance());
-        Assert.IsTrue(_accountService.GetAccount().HasSwissBankAccount);
+        Assert.That(transfer.TreasuryPreviousBalance, Is.EqualTo(1000));
+        Assert.That(transfer.AmountStolen, Is.EqualTo(500));
+        Assert.That(_accountService.GetTreasuryBalance(), Is.EqualTo(500));
+        Assert.That(_accountService.GetSwissBankAccountBalance(), Is.EqualTo(500));
+        Assert.That(_accountService.GetAccount().HasSwissBankAccount, Is.True);
     }
 
     [Test]
@@ -53,7 +53,7 @@ public class AccountServiceTests
     {
         _accountService.PayMonthlyCosts();
 
-        Assert.AreEqual(940, _accountService.GetTreasuryBalance());
+        Assert.That(_accountService.GetTreasuryBalance(), Is.EqualTo(940));
     }
 
     [Test]
@@ -63,8 +63,8 @@ public class AccountServiceTests
 
         _accountService.PayMonthlyCosts();
 
-        Assert.AreEqual(0, _accountService.GetTreasuryBalance());
-        Assert.IsTrue(_accountService.IsGovernmentBankrupt());
+        Assert.That(_accountService.GetTreasuryBalance(), Is.EqualTo(0));
+        Assert.That(_accountService.IsGovernmentBankrupt(), Is.True);
     }
 
     [Test]
@@ -73,8 +73,8 @@ public class AccountServiceTests
         // cost = -10 -> -100 treasury; monthlyCost = 80 -> 60 - 80 clamped to 0
         _accountService.ApplyTreasuryChanges(-10, 80);
 
-        Assert.AreEqual(900, _accountService.GetTreasuryBalance());
-        Assert.AreEqual(0, _accountService.GetMonthlyCosts());
+        Assert.That(_accountService.GetTreasuryBalance(), Is.EqualTo(900));
+        Assert.That(_accountService.GetMonthlyCosts(), Is.EqualTo(0));
     }
 
     [Test]
@@ -84,8 +84,8 @@ public class AccountServiceTests
 
         SwissBankAccountTransfer transfer = _accountService.TransferToSwissBankAccount();
 
-        Assert.AreEqual(0, transfer.AmountStolen);
-        Assert.IsFalse(_accountService.GetAccount().HasSwissBankAccount);
+        Assert.That(transfer.AmountStolen, Is.EqualTo(0));
+        Assert.That(_accountService.GetAccount().HasSwissBankAccount, Is.False);
     }
 
     [Test]
@@ -93,7 +93,7 @@ public class AccountServiceTests
     {
         var decision = new Decision(DecisionType.ImproveYourChances, DecisionSubType.PurchaseHelicopter, -12, 0, "IIJMMKMM", "MMMMMM", "BUY an ESCAPE HELICOPTER");
 
-        Assert.IsTrue(_accountService.CanAfford(decision));
+        Assert.That(_accountService.CanAfford(decision), Is.True);
     }
 
     [Test]
@@ -102,7 +102,7 @@ public class AccountServiceTests
         _accountService.PayFromTreasury(950); // Balance is now 50, helicopter costs -12 * 10 = -120
         var decision = new Decision(DecisionType.ImproveYourChances, DecisionSubType.PurchaseHelicopter, -12, 0, "IIJMMKMM", "MMMMMM", "BUY an ESCAPE HELICOPTER");
 
-        Assert.IsFalse(_accountService.CanAfford(decision));
+        Assert.That(_accountService.CanAfford(decision), Is.False);
     }
 
     [Test]
@@ -111,6 +111,6 @@ public class AccountServiceTests
         _accountService.PayFromTreasury(1000); // Balance is 0, monthlyCost = -5
         var audience = new Audience(GroupType.Army, 0, -5, "QJLMMMMM", "PKLMMM", "INTRODUCE CONSCRIPTION");
 
-        Assert.IsFalse(_accountService.CanAfford(audience));
+        Assert.That(_accountService.CanAfford(audience), Is.False);
     }
 }

@@ -38,7 +38,7 @@ public class NewsServiceTests
         bool shouldNewsHappen = _newsService.ShouldNewsHappen();
 
         // Assert
-        Assert.IsTrue(shouldNewsHappen);
+        Assert.That(shouldNewsHappen, Is.True);
     }
 
     [Test]
@@ -51,7 +51,7 @@ public class NewsServiceTests
         bool shouldNewsHappen = _newsService.ShouldNewsHappen();
 
         // Assert
-        Assert.IsFalse(shouldNewsHappen);
+        Assert.That(shouldNewsHappen, Is.False);
     }
 
     [Test]
@@ -70,7 +70,7 @@ public class NewsServiceTests
         bool unusedNewsExist = _newsService.DoesUnusedNewsExist();
 
         // Assert
-        Assert.IsTrue(unusedNewsExist);
+        Assert.That(unusedNewsExist, Is.True);
     }
 
     [Test]
@@ -89,7 +89,7 @@ public class NewsServiceTests
         bool unusedNewsExist = _newsService.DoesUnusedNewsExist();
 
         // Assert
-        Assert.IsFalse(unusedNewsExist);
+        Assert.That(unusedNewsExist, Is.False);
     }
 
     [Test]
@@ -109,7 +109,7 @@ public class NewsServiceTests
         var selectedNews = _newsService.SelectRandomUnusedNews();
 
         // Assert
-        Assert.IsNotNull(selectedNews);
+        Assert.That(selectedNews, Is.Not.Null);
     }
 
     [Test]
@@ -129,7 +129,7 @@ public class NewsServiceTests
         var selectedNews = _newsService.SelectRandomUnusedNews();
 
         // Assert
-        Assert.IsTrue(selectedNews.HasBeenUsed);
+        Assert.That(selectedNews.HasBeenUsed, Is.True);
     }
 
     [Test]

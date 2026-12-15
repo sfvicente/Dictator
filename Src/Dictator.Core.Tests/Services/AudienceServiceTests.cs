@@ -45,8 +45,8 @@ public class AudienceServiceTests
         var result = _audienceService.SelectRandomUnusedAudienceRequest();
 
         // Assert
-        Assert.AreEqual(audience2, result);
-        Assert.IsTrue(result.HasBeenUsed);
+        Assert.That(result, Is.EqualTo(audience2));
+        Assert.That(result.HasBeenUsed, Is.True);
     }
 
     [Test]
@@ -91,10 +91,10 @@ public class AudienceServiceTests
         var result = _audienceService.GetUnusedAudiences();
 
         // Assert
-        Assert.AreEqual(3, result.Count);
-        Assert.IsTrue(result.Contains(audience1));
-        Assert.IsTrue(result.Contains(audience2));
-        Assert.IsTrue(result.Contains(audience3));
+        Assert.That(result.Count, Is.EqualTo(3));
+        Assert.That(result.Contains(audience1), Is.True);
+        Assert.That(result.Contains(audience2), Is.True);
+        Assert.That(result.Contains(audience3), Is.True);
     }
 
     [Test]
@@ -116,7 +116,7 @@ public class AudienceServiceTests
         var result = _audienceService.GetUnusedAudiences();
 
         // Assert
-        Assert.AreEqual(3, result.Count);
-        Assert.IsFalse(result.Any(a => a.HasBeenUsed));
+        Assert.That(result.Count, Is.EqualTo(3));
+        Assert.That(result.Any(a => a.HasBeenUsed), Is.False);
     }
 }

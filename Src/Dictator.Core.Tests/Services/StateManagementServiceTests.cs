@@ -20,8 +20,8 @@ public class StateManagementServiceTests
     [Test]
     public void HasLoanBeenGranted_InitiallyReturnsFalseForBothCountries()
     {
-        Assert.IsFalse(_stateManagementService.HasLoanBeenGranted(LenderCountry.America));
-        Assert.IsFalse(_stateManagementService.HasLoanBeenGranted(LenderCountry.Russia));
+        Assert.That(_stateManagementService.HasLoanBeenGranted(LenderCountry.America), Is.False);
+        Assert.That(_stateManagementService.HasLoanBeenGranted(LenderCountry.Russia), Is.False);
     }
 
     [Test]
@@ -29,12 +29,12 @@ public class StateManagementServiceTests
     {
         _stateManagementService.SetLoanHasBeenGranted(LenderCountry.America);
 
-        Assert.IsTrue(_stateManagementService.HasLoanBeenGranted(LenderCountry.America));
-        Assert.IsFalse(_stateManagementService.HasLoanBeenGranted(LenderCountry.Russia));
+        Assert.That(_stateManagementService.HasLoanBeenGranted(LenderCountry.America), Is.True);
+        Assert.That(_stateManagementService.HasLoanBeenGranted(LenderCountry.Russia), Is.False);
 
         _stateManagementService.SetLoanHasBeenGranted(LenderCountry.Russia);
 
-        Assert.IsTrue(_stateManagementService.HasLoanBeenGranted(LenderCountry.Russia));
+        Assert.That(_stateManagementService.HasLoanBeenGranted(LenderCountry.Russia), Is.True);
     }
 
     [Test]

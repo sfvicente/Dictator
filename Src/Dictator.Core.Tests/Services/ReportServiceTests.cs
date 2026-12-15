@@ -39,12 +39,12 @@ public class ReportServiceTests
         PoliceReportRequest result = _reportService.RequestPoliceReport();
 
         // Assert
-        Assert.IsNotNull(result);
-        Assert.IsTrue(result.HasEnoughBalance);
-        Assert.IsTrue(result.IsPlayerPopularWithSecretPolice);
-        Assert.IsTrue(result.HasPoliceEnoughStrength);
-        Assert.AreEqual(80, result.PolicePopularity);
-        Assert.AreEqual(90, result.PoliceStrength);
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.HasEnoughBalance, Is.True);
+        Assert.That(result.IsPlayerPopularWithSecretPolice, Is.True);
+        Assert.That(result.HasPoliceEnoughStrength, Is.True);
+        Assert.That(result.PolicePopularity, Is.EqualTo(80));
+        Assert.That(result.PoliceStrength, Is.EqualTo(90));
     }
 
     [Test]
@@ -63,11 +63,11 @@ public class ReportServiceTests
         PoliceReport result = _reportService.GetPoliceReport();
 
         // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(3, result.Month);
-        Assert.AreEqual(2, result.Groups.Count); // Assuming 2 groups are returned
-        Assert.AreEqual(150, result.PlayerStrength);
-        Assert.AreEqual(200, result.MonthlyRevolutionStrength);
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.Month, Is.EqualTo(3));
+        Assert.That(result.Groups.Count, Is.EqualTo(2)); // Assuming 2 groups are returned
+        Assert.That(result.PlayerStrength, Is.EqualTo(150));
+        Assert.That(result.MonthlyRevolutionStrength, Is.EqualTo(200));
     }
 
     [Test]
@@ -81,7 +81,7 @@ public class ReportServiceTests
         bool result = _reportService.IsPlayerPopularWithSecretPolice();
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
     }
 
     [Test]
@@ -95,7 +95,7 @@ public class ReportServiceTests
         bool result = _reportService.HasPoliceEnoughStrength();
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
     }
 
     [TestCase(4, 4)]
@@ -110,7 +110,7 @@ public class ReportServiceTests
         bool result = _reportService.IsPlayerPopularWithSecretPolice();
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [TestCase(4, 4)]
@@ -125,7 +125,7 @@ public class ReportServiceTests
         bool result = _reportService.HasPoliceEnoughStrength();
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [Test]
@@ -141,10 +141,10 @@ public class ReportServiceTests
         PoliceReportRequest result = _reportService.RequestPoliceReport();
 
         // Assert
-        Assert.IsFalse(result.HasEnoughBalance);
-        Assert.IsFalse(result.IsPlayerPopularWithSecretPolice);
-        Assert.IsFalse(result.HasPoliceEnoughStrength);
-        Assert.AreEqual(3, result.PolicePopularity);
-        Assert.AreEqual(2, result.PoliceStrength);
+        Assert.That(result.HasEnoughBalance, Is.False);
+        Assert.That(result.IsPlayerPopularWithSecretPolice, Is.False);
+        Assert.That(result.HasPoliceEnoughStrength, Is.False);
+        Assert.That(result.PolicePopularity, Is.EqualTo(3));
+        Assert.That(result.PoliceStrength, Is.EqualTo(2));
     }
 }

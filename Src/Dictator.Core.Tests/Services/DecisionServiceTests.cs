@@ -37,9 +37,9 @@ public class DecisionServiceTests
     {
         Decision[] result = _decisionService.GetDecisionsByType(DecisionType.PleaseAGroup);
 
-        Assert.AreEqual(2, result.Length);
-        Assert.AreEqual("MAKE ARMY CHIEF \"VICE-PRESIDENT\"", result[0].Text);
-        Assert.AreEqual("SET UP FREE CLINICS for WORKERS ", result[1].Text);
+        Assert.That(result.Length, Is.EqualTo(2));
+        Assert.That(result[0].Text, Is.EqualTo("MAKE ARMY CHIEF \"VICE-PRESIDENT\""));
+        Assert.That(result[1].Text, Is.EqualTo("SET UP FREE CLINICS for WORKERS "));
     }
 
     [Test]
@@ -47,7 +47,7 @@ public class DecisionServiceTests
     {
         Decision result = _decisionService.GetDecisionByTypeAndIndex(DecisionType.PleaseAGroup, 2);
 
-        Assert.AreEqual("SET UP FREE CLINICS for WORKERS ", result.Text);
+        Assert.That(result.Text, Is.EqualTo("SET UP FREE CLINICS for WORKERS "));
     }
 
     [Test]
@@ -72,7 +72,7 @@ public class DecisionServiceTests
     {
         bool available = _decisionService.DoesPresidentialOptionExistAndIsAvailable(DecisionType.PleaseAGroup, optionNumber);
 
-        Assert.IsFalse(available);
+        Assert.That(available, Is.False);
     }
 
     [Test]
@@ -80,7 +80,7 @@ public class DecisionServiceTests
     {
         bool available = _decisionService.DoesPresidentialOptionExistAndIsAvailable(DecisionType.PleaseAGroup, 1);
 
-        Assert.IsTrue(available);
+        Assert.That(available, Is.True);
     }
 
     [Test]
@@ -90,7 +90,7 @@ public class DecisionServiceTests
 
         bool available = _decisionService.DoesPresidentialOptionExistAndIsAvailable(DecisionType.PleaseAGroup, 1);
 
-        Assert.IsFalse(available);
+        Assert.That(available, Is.False);
     }
 
     [Test]
@@ -98,7 +98,7 @@ public class DecisionServiceTests
     {
         bool available = _decisionService.DoesPresidentialOptionExistAndIsAvailable(DecisionType.PleaseAGroup, 99);
 
-        Assert.IsFalse(available);
+        Assert.That(available, Is.False);
     }
 
     [Test]
@@ -106,7 +106,7 @@ public class DecisionServiceTests
     {
         _decisionService.MarkDecisionAsUsed("DECREASE GENERAL TAXATION LEVEL ");
 
-        Assert.IsTrue(_sampleDecisions[2].HasBeenUsed);
+        Assert.That(_sampleDecisions[2].HasBeenUsed, Is.True);
     }
 
     [Test]

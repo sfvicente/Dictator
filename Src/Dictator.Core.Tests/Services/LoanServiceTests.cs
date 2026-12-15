@@ -48,8 +48,8 @@ public class LoanServiceTests
         var result = _loanService.AskForLoan(LenderCountry.America);
 
         // Assert
-        Assert.IsFalse(result.IsAccepted);
-        Assert.AreEqual(LoanApplicationRefusalType.TooEarly, result.RefusalType);
+        Assert.That(result.IsAccepted, Is.False);
+        Assert.That(result.RefusalType, Is.EqualTo(LoanApplicationRefusalType.TooEarly));
     }
 
     [Test]
@@ -72,8 +72,8 @@ public class LoanServiceTests
         var result = _loanService.AskForLoan(lenderCountry);
 
         // Assert
-        Assert.IsFalse(result.IsAccepted);
-        Assert.AreEqual(LoanApplicationRefusalType.AlreadyUsed, result.RefusalType);
+        Assert.That(result.IsAccepted, Is.False);
+        Assert.That(result.RefusalType, Is.EqualTo(LoanApplicationRefusalType.AlreadyUsed));
     }
 
     [Test]
@@ -100,8 +100,8 @@ public class LoanServiceTests
         var result = _loanService.AskForLoan(LenderCountry.America);
 
         // Assert
-        Assert.IsFalse(result.IsAccepted);
-        Assert.AreEqual(LoanApplicationRefusalType.NotPopularEnough, result.RefusalType);
+        Assert.That(result.IsAccepted, Is.False);
+        Assert.That(result.RefusalType, Is.EqualTo(LoanApplicationRefusalType.NotPopularEnough));
     }
 
     [Test]
@@ -122,9 +122,9 @@ public class LoanServiceTests
         var result = _loanService.AskForLoan(lenderCountry);
 
         // Assert
-        Assert.IsTrue(result.IsAccepted);
-        Assert.AreEqual(LoanApplicationRefusalType.None, result.RefusalType);
-        Assert.AreEqual(7 * 30 + 50, result.Amount);
+        Assert.That(result.IsAccepted, Is.True);
+        Assert.That(result.RefusalType, Is.EqualTo(LoanApplicationRefusalType.None));
+        Assert.That(result.Amount, Is.EqualTo(7 * 30 + 50));
         _accountServiceMock.Verify(a => a.ChangeTreasuryBalance(260), Times.Once);
         _stateManagementServiceMock.Verify(s => s.SetLoanHasBeenGranted(lenderCountry), Times.Once);
     }
