@@ -36,7 +36,7 @@ public class WarServiceTests
         bool result = _warService.ShouldWarHappen();
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
     }
 
     [Test]
@@ -51,7 +51,7 @@ public class WarServiceTests
         bool result = _warService.ShouldWarHappen();
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [Test]
@@ -80,7 +80,7 @@ public class WarServiceTests
         bool result = _warService.ExecuteWar(warStats);
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
     }
 
     [Test]
@@ -96,7 +96,7 @@ public class WarServiceTests
         bool result = _warService.ExecuteWar(warStats);
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [Test]
@@ -112,7 +112,7 @@ public class WarServiceTests
         bool result = _warService.ExecuteWar(warStats);
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [Test]
@@ -128,7 +128,7 @@ public class WarServiceTests
         bool result = _warService.DoesConflictExist();
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [Test]
@@ -144,7 +144,7 @@ public class WarServiceTests
         bool result = _warService.DoesConflictExist();
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [TestCase(3, 6, 4)]
@@ -167,7 +167,7 @@ public class WarServiceTests
         bool result = _warService.DoesConflictExist();
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
     }
 
     [Test]
@@ -187,7 +187,7 @@ public class WarServiceTests
         var warStats = _warService.BeginInvasion();
 
         // Assert
-        Assert.AreEqual(ritimbaStrength, warStats.RitimbanStrength);
-        Assert.AreEqual(leftotoStrength, warStats.LeftotanStrength);
+        Assert.That(warStats.RitimbanStrength, Is.EqualTo(ritimbaStrength));
+        Assert.That(warStats.LeftotanStrength, Is.EqualTo(leftotoStrength));
     }
 }

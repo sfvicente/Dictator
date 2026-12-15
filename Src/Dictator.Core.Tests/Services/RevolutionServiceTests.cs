@@ -51,7 +51,7 @@ public class RevolutionServiceTests
         bool result = _revolutionService.TryTriggerRevoltGroup();
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
         _revolutionMock.VerifySet(r => r.RevolutionaryGroup = group, Times.Once);
         _revolutionMock.VerifySet(r => r.RevolutionStrength = 10, Times.Once);
     }
@@ -80,7 +80,7 @@ public class RevolutionServiceTests
         bool result = _revolutionService.TryTriggerRevoltGroup();
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [Test]
@@ -102,10 +102,10 @@ public class RevolutionServiceTests
         var result = _revolutionService.GetRevolutionary();
 
         // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual("Army", result.RevolutionaryGroupName);
-        Assert.AreEqual("Peasants", result.RevolutionaryGroupAllyName);
-        Assert.AreEqual(20, result.CombinedStrength);
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.RevolutionaryGroupName, Is.EqualTo("Army"));
+        Assert.That(result.RevolutionaryGroupAllyName, Is.EqualTo("Peasants"));
+        Assert.That(result.CombinedStrength, Is.EqualTo(20));
     }
 
     [Test]
@@ -120,10 +120,10 @@ public class RevolutionServiceTests
         var result = _revolutionService.GetRevolutionary();
 
         // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(string.Empty, result.RevolutionaryGroupName);
-        Assert.AreEqual(string.Empty, result.RevolutionaryGroupAllyName);
-        Assert.AreEqual(0, result.CombinedStrength);
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.RevolutionaryGroupName, Is.EqualTo(string.Empty));
+        Assert.That(result.RevolutionaryGroupAllyName, Is.EqualTo(string.Empty));
+        Assert.That(result.CombinedStrength, Is.EqualTo(0));
     }
 
     [Test]
@@ -148,11 +148,11 @@ public class RevolutionServiceTests
         var result = _revolutionService.FindPossibleAllies();
 
         // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(3, result.Count);
-        Assert.IsTrue(result.ContainsKey(1));
-        Assert.IsTrue(result.ContainsKey(2));
-        Assert.IsTrue(result.ContainsKey(6));
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.Count, Is.EqualTo(3));
+        Assert.That(result.ContainsKey(1), Is.True);
+        Assert.That(result.ContainsKey(2), Is.True);
+        Assert.That(result.ContainsKey(6), Is.True);
     }
 
     [Test]
@@ -172,7 +172,7 @@ public class RevolutionServiceTests
         var result = _revolutionService.DoesGroupAcceptAllianceInRevolution(1);
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
     }
 
     [Test]
@@ -192,7 +192,7 @@ public class RevolutionServiceTests
         var result = _revolutionService.DoesGroupAcceptAllianceInRevolution(1);
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [Test]
@@ -225,7 +225,7 @@ public class RevolutionServiceTests
         var result = _revolutionService.DoesRevolutionSucceed();
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
     }
 
     [Test]
@@ -240,7 +240,7 @@ public class RevolutionServiceTests
         var result = _revolutionService.DoesRevolutionSucceed();
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
     }
 
     [Test]
@@ -295,9 +295,9 @@ public class RevolutionServiceTests
         RevolutionState state = _revolutionService.GetRevolutionState();
 
         // Assert
-        Assert.AreEqual(4, state.PlayerStrength);
-        Assert.AreEqual("The ARMY", state.AllyName);
-        Assert.AreEqual(6, state.AllyStrength);
-        Assert.AreEqual(12, state.RevolutionaryStrength);
+        Assert.That(state.PlayerStrength, Is.EqualTo(4));
+        Assert.That(state.AllyName, Is.EqualTo("The ARMY"));
+        Assert.That(state.AllyStrength, Is.EqualTo(6));
+        Assert.That(state.RevolutionaryStrength, Is.EqualTo(12));
     }
 }

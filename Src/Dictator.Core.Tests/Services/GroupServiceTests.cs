@@ -23,7 +23,7 @@ public class GroupServiceTests
         _groupService.IncreasePopularity(GroupType.Army, 10);
 
         // Assert
-        Assert.AreEqual(9, _groupService.GetPopularityByGroupType(GroupType.Army));
+        Assert.That(_groupService.GetPopularityByGroupType(GroupType.Army), Is.EqualTo(9));
     }
 
     [Test]
@@ -33,7 +33,7 @@ public class GroupServiceTests
         _groupService.DecreasePopularity(GroupType.Army, 20);
 
         // Assert
-        Assert.AreEqual(0, _groupService.GetPopularityByGroupType(GroupType.Army));
+        Assert.That(_groupService.GetPopularityByGroupType(GroupType.Army), Is.EqualTo(0));
     }
 
     [Test]
@@ -42,9 +42,9 @@ public class GroupServiceTests
         // 'Q' is +4 (7 + 4 -> clamped to 9), 'I' is -4 (7 - 4 = 3), 'M' is 0
         _groupService.ApplyPopularityChange("QIMMMMMM");
 
-        Assert.AreEqual(9, _groupService.GetPopularityByGroupType(GroupType.Army));
-        Assert.AreEqual(3, _groupService.GetPopularityByGroupType(GroupType.Peasants));
-        Assert.AreEqual(7, _groupService.GetPopularityByGroupType(GroupType.Landowners));
+        Assert.That(_groupService.GetPopularityByGroupType(GroupType.Army), Is.EqualTo(9));
+        Assert.That(_groupService.GetPopularityByGroupType(GroupType.Peasants), Is.EqualTo(3));
+        Assert.That(_groupService.GetPopularityByGroupType(GroupType.Landowners), Is.EqualTo(7));
     }
 
     [Test]
@@ -53,22 +53,22 @@ public class GroupServiceTests
         // 'P' is +3 (6 + 3 = 9), 'K' is -2 (6 - 2 = 4), 'M' is 0
         _groupService.ApplyStrengthChange("PKMMMM");
 
-        Assert.AreEqual(9, _groupService.GetStrengthByGroupType(GroupType.Army));
-        Assert.AreEqual(4, _groupService.GetStrengthByGroupType(GroupType.Peasants));
-        Assert.AreEqual(6, _groupService.GetStrengthByGroupType(GroupType.Landowners));
+        Assert.That(_groupService.GetStrengthByGroupType(GroupType.Army), Is.EqualTo(9));
+        Assert.That(_groupService.GetStrengthByGroupType(GroupType.Peasants), Is.EqualTo(4));
+        Assert.That(_groupService.GetStrengthByGroupType(GroupType.Landowners), Is.EqualTo(6));
     }
 
     [Test]
     public void DoesMainPopulationHatePlayer_ReturnsTrueOnlyWhenAllThreePlotAssassination()
     {
-        Assert.IsFalse(_groupService.DoesMainPopulationHatePlayer());
+        Assert.That(_groupService.DoesMainPopulationHatePlayer(), Is.False);
 
         _groupService.GetGroupByType(GroupType.Army).Status = GroupStatus.Assassination;
         _groupService.GetGroupByType(GroupType.Peasants).Status = GroupStatus.Assassination;
-        Assert.IsFalse(_groupService.DoesMainPopulationHatePlayer());
+        Assert.That(_groupService.DoesMainPopulationHatePlayer(), Is.False);
 
         _groupService.GetGroupByType(GroupType.Landowners).Status = GroupStatus.Assassination;
-        Assert.IsTrue(_groupService.DoesMainPopulationHatePlayer());
+        Assert.That(_groupService.DoesMainPopulationHatePlayer(), Is.True);
     }
 
     [Test]
@@ -80,15 +80,15 @@ public class GroupServiceTests
 
         _groupService.ResetStatusAndAllies();
 
-        Assert.AreEqual(GroupStatus.Default, army.Status);
-        Assert.IsNull(army.Ally);
+        Assert.That(army.Status, Is.EqualTo(GroupStatus.Default));
+        Assert.That(army.Ally, Is.Null);
     }
 
     [Test]
     public void GetGroupNameByIndex_WithValidAndInvalidIndices_BehavesAsExpected()
     {
-        Assert.AreEqual("The ARMY", _groupService.GetGroupNameByIndex(0));
-        Assert.AreEqual("The AMERICANS", _groupService.GetGroupNameByIndex(7));
+        Assert.That(_groupService.GetGroupNameByIndex(0), Is.EqualTo("The ARMY"));
+        Assert.That(_groupService.GetGroupNameByIndex(7), Is.EqualTo("The AMERICANS"));
 
         Assert.Throws<System.ArgumentOutOfRangeException>(() => _groupService.GetGroupNameByIndex(-1));
         Assert.Throws<System.ArgumentOutOfRangeException>(() => _groupService.GetGroupNameByIndex(8));
@@ -97,8 +97,8 @@ public class GroupServiceTests
     [Test]
     public void GetGroupById_WithValidAndInvalidIds_BehavesAsExpected()
     {
-        Assert.AreEqual(GroupType.Army, _groupService.GetGroupById(1).Type);
-        Assert.AreEqual(GroupType.Americans, _groupService.GetGroupById(8).Type);
+        Assert.That(_groupService.GetGroupById(1).Type, Is.EqualTo(GroupType.Army));
+        Assert.That(_groupService.GetGroupById(8).Type, Is.EqualTo(GroupType.Americans));
 
         Assert.Throws<System.ArgumentOutOfRangeException>(() => _groupService.GetGroupById(0));
         Assert.Throws<System.ArgumentOutOfRangeException>(() => _groupService.GetGroupById(9));
@@ -107,8 +107,8 @@ public class GroupServiceTests
     [Test]
     public void GetGroupTypeByCountry_MapsLenderCountryOrThrowsOnInvalidEnum()
     {
-        Assert.AreEqual(GroupType.Americans, _groupService.GetGroupTypeByCountry(LenderCountry.America));
-        Assert.AreEqual(GroupType.Russians, _groupService.GetGroupTypeByCountry(LenderCountry.Russia));
+        Assert.That(_groupService.GetGroupTypeByCountry(LenderCountry.America), Is.EqualTo(GroupType.Americans));
+        Assert.That(_groupService.GetGroupTypeByCountry(LenderCountry.Russia), Is.EqualTo(GroupType.Russians));
         Assert.Throws<System.ComponentModel.InvalidEnumArgumentException>(() =>
             _groupService.GetGroupTypeByCountry((LenderCountry)99));
     }
@@ -119,9 +119,9 @@ public class GroupServiceTests
         _groupService.SetStrength(GroupType.Army, 1);
 
         _groupService.DecreaseStrength(GroupType.Army);
-        Assert.AreEqual(0, _groupService.GetStrengthByGroupType(GroupType.Army));
+        Assert.That(_groupService.GetStrengthByGroupType(GroupType.Army), Is.EqualTo(0));
 
         _groupService.DecreaseStrength(GroupType.Army);
-        Assert.AreEqual(0, _groupService.GetStrengthByGroupType(GroupType.Army));
+        Assert.That(_groupService.GetStrengthByGroupType(GroupType.Army), Is.EqualTo(0));
     }
 }

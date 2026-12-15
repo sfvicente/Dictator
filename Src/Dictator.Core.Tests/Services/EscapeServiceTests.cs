@@ -29,7 +29,7 @@ public class EscapeServiceTests
         bool hasEscaped = _escapeService.IsPlayerAbleToEscapeAfterLosingWar();
 
         // Assert
-        Assert.IsTrue(hasEscaped);
+        Assert.That(hasEscaped, Is.True);
     }
 
     [Test]
@@ -44,7 +44,7 @@ public class EscapeServiceTests
         bool hasEscaped = _escapeService.IsPlayerAbleToEscapeAfterLosingWar();
 
         // Assert
-        Assert.IsFalse(hasEscaped);
+        Assert.That(hasEscaped, Is.False);
     }
 
     [Test]
@@ -59,7 +59,7 @@ public class EscapeServiceTests
         bool isEscaped = _escapeService.IsPlayerAbleToEscapeByHelicopter();
 
         // Assert
-        Assert.IsTrue(isEscaped);
+        Assert.That(isEscaped, Is.True);
     }
 
     [Test]
@@ -74,7 +74,7 @@ public class EscapeServiceTests
         bool isEscaped = _escapeService.IsPlayerAbleToEscapeByHelicopter();
 
         // Assert
-        Assert.IsFalse(isEscaped);
+        Assert.That(isEscaped, Is.False);
     }
 
     [Test]
@@ -92,7 +92,7 @@ public class EscapeServiceTests
         bool isCaught = _escapeService.DoesGuerrillaCatchPlayerEscaping();
 
         // Assert
-        Assert.IsTrue(isCaught);
+        Assert.That(isCaught, Is.True);
     }
 
     [Test]
@@ -110,6 +110,6 @@ public class EscapeServiceTests
         bool isCaught = _escapeService.DoesGuerrillaCatchPlayerEscaping();
 
         // Assert
-        Assert.IsFalse(isCaught);
+        Assert.That(isCaught, Is.False);
     }
 }

@@ -35,7 +35,7 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Default, groups[(int)GroupType.Army].Status);
+        Assert.That(groups[(int)GroupType.Army].Status, Is.EqualTo(GroupStatus.Default));
         _groupServiceMock.Verify(g => g.ResetStatusAndAllies(), Times.Never);
     }
 
@@ -51,7 +51,7 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Assassination, groups[(int)GroupType.Army].Status);
+        Assert.That(groups[(int)GroupType.Army].Status, Is.EqualTo(GroupStatus.Assassination));
     }
 
     [TestCase(6)]
@@ -67,7 +67,7 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Default, groups[(int)GroupType.Army].Status);
+        Assert.That(groups[(int)GroupType.Army].Status, Is.EqualTo(GroupStatus.Default));
         _groupServiceMock.Verify(g => g.ResetStatusAndAllies(), Times.Never);
     }
 
@@ -83,7 +83,7 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Assassination, groups[(int)GroupType.Army].Status);
+        Assert.That(groups[(int)GroupType.Army].Status, Is.EqualTo(GroupStatus.Assassination));
         _groupServiceMock.Verify(g => g.ResetStatusAndAllies(), Times.Once);
     }
 
@@ -159,9 +159,9 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Assassination, groups[0].Status);
-        Assert.AreEqual(GroupStatus.Assassination, groups[1].Status);
-        Assert.AreEqual(GroupStatus.Default, groups[2].Status);
+        Assert.That(groups[0].Status, Is.EqualTo(GroupStatus.Assassination));
+        Assert.That(groups[1].Status, Is.EqualTo(GroupStatus.Assassination));
+        Assert.That(groups[2].Status, Is.EqualTo(GroupStatus.Default));
     }
 
     [Test]
@@ -188,8 +188,8 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Revolution, groups[0].Status);
-        Assert.AreEqual(groups[3], groups[0].Ally);
+        Assert.That(groups[0].Status, Is.EqualTo(GroupStatus.Revolution));
+        Assert.That(groups[0].Ally, Is.EqualTo(groups[3]));
     }
 
     [Test]
@@ -207,8 +207,8 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Revolution, army.Status);
-        Assert.AreSame(guerillas, army.Ally);
+        Assert.That(army.Status, Is.EqualTo(GroupStatus.Revolution));
+        Assert.That(army.Ally, Is.SameAs(guerillas));
     }
 
     [Test]
@@ -226,7 +226,7 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreSame(groups[(int)GroupType.Leftotans], army.Ally);
+        Assert.That(army.Ally, Is.SameAs(groups[(int)GroupType.Leftotans]));
     }
 
     [Test]
@@ -244,8 +244,8 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Revolution, army.Status);
-        Assert.AreSame(groups[(int)GroupType.SecretPolice], army.Ally);
+        Assert.That(army.Status, Is.EqualTo(GroupStatus.Revolution));
+        Assert.That(army.Ally, Is.SameAs(groups[(int)GroupType.SecretPolice]));
     }
 
     [Test]
@@ -261,8 +261,8 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Assassination, army.Status);
-        Assert.IsNull(army.Ally);
+        Assert.That(army.Status, Is.EqualTo(GroupStatus.Assassination));
+        Assert.That(army.Ally, Is.Null);
     }
 
     [Test]
@@ -280,8 +280,8 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Assassination, army.Status);
-        Assert.IsNull(army.Ally);
+        Assert.That(army.Status, Is.EqualTo(GroupStatus.Assassination));
+        Assert.That(army.Ally, Is.Null);
     }
 
     [TestCase(3, GroupStatus.Assassination)]
@@ -298,7 +298,7 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(expectedStatus, army.Status);
+        Assert.That(army.Status, Is.EqualTo(expectedStatus));
     }
 
     [Test]
@@ -332,8 +332,8 @@ public class PlotServiceTests
         _plotService.Plot();
 
         // Assert
-        Assert.AreEqual(GroupStatus.Assassination, landowners.Status);
-        Assert.IsNull(landowners.Ally);
+        Assert.That(landowners.Status, Is.EqualTo(GroupStatus.Assassination));
+        Assert.That(landowners.Ally, Is.Null);
     }
 
     /// <summary>

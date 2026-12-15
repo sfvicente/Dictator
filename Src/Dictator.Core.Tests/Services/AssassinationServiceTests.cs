@@ -40,7 +40,7 @@ public class AssassinationServiceTests
         bool isSuccessful = _assassinationService.IsAssassinationSuccessful();
 
         // Assert
-        Assert.IsTrue(isSuccessful); // The assassination attempt should be successful
+        Assert.That(isSuccessful, Is.True); // The assassination attempt should be successful
     }
 
     [Test]
@@ -61,7 +61,7 @@ public class AssassinationServiceTests
         bool isSuccessful = _assassinationService.IsAssassinationSuccessful();
 
         // Assert
-        Assert.IsTrue(isSuccessful); // The assassination attempt should be successful
+        Assert.That(isSuccessful, Is.True); // The assassination attempt should be successful
     }
 
     [Test]
@@ -85,7 +85,7 @@ public class AssassinationServiceTests
         bool isSuccessful = _assassinationService.IsAssassinationSuccessful();
 
         // Assert
-        Assert.IsTrue(isSuccessful); // The assassination attempt should be successful
+        Assert.That(isSuccessful, Is.True); // The assassination attempt should be successful
     }
 
     [Test]
@@ -109,7 +109,7 @@ public class AssassinationServiceTests
         bool isSuccessful = _assassinationService.IsAssassinationSuccessful();
 
         // Assert
-        Assert.IsTrue(isSuccessful); // The assassination attempt should be successful
+        Assert.That(isSuccessful, Is.True); // The assassination attempt should be successful
     }
 
     [Test]
@@ -127,7 +127,7 @@ public class AssassinationServiceTests
         string groupName = _assassinationService.GetAssassinationGroupName(groupType);
 
         // Assert
-        Assert.AreEqual(expectedGroupName, groupName);
+        Assert.That(groupName, Is.EqualTo(expectedGroupName));
     }
 
     [Test]
@@ -143,7 +143,7 @@ public class AssassinationServiceTests
         bool isSuccessful = _assassinationService.IsAssassinationSuccessful();
 
         // Assert
-        Assert.IsFalse(isSuccessful);
+        Assert.That(isSuccessful, Is.False);
     }
 
     [Test]
@@ -160,8 +160,8 @@ public class AssassinationServiceTests
         var (shouldHappen, groupType) = _assassinationService.ShouldAssassinationAttemptHappen();
 
         // Assert
-        Assert.IsTrue(shouldHappen);
-        Assert.AreEqual(GroupType.Peasants, groupType);
+        Assert.That(shouldHappen, Is.True);
+        Assert.That(groupType, Is.EqualTo(GroupType.Peasants));
     }
 
     [Test]
@@ -176,7 +176,7 @@ public class AssassinationServiceTests
         var (shouldHappen, groupType) = _assassinationService.ShouldAssassinationAttemptHappen();
 
         // Assert
-        Assert.IsFalse(shouldHappen);
-        Assert.IsNull(groupType);
+        Assert.That(shouldHappen, Is.False);
+        Assert.That(groupType, Is.Null);
     }
 }
