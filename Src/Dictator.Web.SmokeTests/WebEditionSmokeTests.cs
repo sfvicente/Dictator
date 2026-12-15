@@ -178,14 +178,14 @@ public class WebEditionSmokeTests
 
     /// <summary>
     ///     Loads the game with a seed in a fresh page, presses a fixed sequence of keys and returns the text on the
-    ///     screen after each one. Each key is pressed only once the screen has stopped changing, so the result does not
+    ///     screen after each one. Each key is pressed only once the game is waiting for it, so the result does not
     ///     depend on timing.
     /// </summary>
     private async Task<string[]> PlayRecordingScreensAsync(int seed)
     {
         // Wrap spectrumDisplay.render before the page defines it: Blazor caches the function on its first call.
         const string recordScreenText = @"(() => {
-            const state = window.__screen = { text: '', renders: 0 };
+            const state = window.__screen = { text: '', renders: 0, effects: 0 };
             let display;
             Object.defineProperty(window, 'spectrumDisplay', {
                 configurable: true,
@@ -200,6 +200,11 @@ public class WebEditionSmokeTests
                         state.text = text;
                         state.renders++;
                         return render(buffer, border);
+                    };
+                    const playEffect = value.playEffect;
+                    value.playEffect = async name => {
+                        state.effects++;
+                        try { await playEffect(name); } finally { state.effects--; }
                     };
                     display = value;
                 }
@@ -236,13 +241,17 @@ public class WebEditionSmokeTests
     }
 
     /// <summary>
-    ///     Waits until the game has drawn nothing new for a while, which means it is waiting for the next key.
+    ///     Waits until no tune is playing and the game has drawn nothing new for a while, which means it is waiting for
+    ///     the next key. Nothing is drawn during a tune either, and a key pressed then would be queued and might be
+    ///     discarded, so a still screen is not enough.
     /// </summary>
     private static Task WaitForScreenToSettleAsync(IPage page) =>
         page.WaitForFunctionAsync(@"async () => {
-            const before = window.__screen.renders;
+            const screen = window.__screen;
+            const before = screen.renders;
+            if (before === 0 || screen.effects > 0) return false;
             await new Promise(resolve => setTimeout(resolve, 400));
-            return before > 0 && window.__screen.renders === before;
+            return screen.effects === 0 && screen.renders === before;
         }", null, new PageWaitForFunctionOptions { Timeout = 30_000, PollingInterval = 50 });
 
     private Task<string> GetCanvasSnapshotAsync() =>
