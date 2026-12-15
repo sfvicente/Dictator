@@ -19,7 +19,7 @@ public class GameDataProviderTests
     {
         Group[] groups = _provider.CreateGroups();
 
-        Assert.AreEqual(8, groups.Length);
+        Assert.That(groups.Length, Is.EqualTo(8));
         NUnit.Framework.Assert.That(groups.Select(g => g.Type), Is.EquivalentTo(System.Enum.GetValues<GroupType>()));
     }
 
@@ -28,9 +28,9 @@ public class GameDataProviderTests
     {
         Audience[] audiences = _provider.CreateAudiences();
 
-        Assert.AreEqual(24, audiences.Length);
+        Assert.That(audiences.Length, Is.EqualTo(24));
         AssertWellFormed(audiences);
-        Assert.IsFalse(audiences.Any(a => a.HasBeenUsed));
+        Assert.That(audiences.Any(a => a.HasBeenUsed), Is.False);
     }
 
     [Test]
@@ -38,7 +38,7 @@ public class GameDataProviderTests
     {
         Decision[] decisions = _provider.CreateDecisions();
 
-        Assert.AreEqual(19, decisions.Length);
+        Assert.That(decisions.Length, Is.EqualTo(19));
         AssertWellFormed(decisions);
         NUnit.Framework.Assert.That(
             decisions.Select(d => d.Type).Distinct(),
@@ -59,7 +59,7 @@ public class GameDataProviderTests
             DecisionSubType.AskForAmericanLoan
         })
         {
-            Assert.AreEqual(1, decisions.Count(d => d.DecisionSubType == subType), subType.ToString());
+            Assert.That(decisions.Count(d => d.DecisionSubType == subType), Is.EqualTo(1), subType.ToString());
         }
     }
 
@@ -68,7 +68,7 @@ public class GameDataProviderTests
     {
         News[] news = _provider.CreateNews();
 
-        Assert.AreEqual(6, news.Length);
+        Assert.That(news.Length, Is.EqualTo(6));
         AssertWellFormed(news);
     }
 
@@ -80,17 +80,17 @@ public class GameDataProviderTests
 
         Audience[] second = _provider.CreateAudiences();
 
-        Assert.AreNotSame(first[0], second[0]);
-        Assert.IsFalse(second[0].HasBeenUsed);
+        Assert.That(second[0], Is.Not.SameAs(first[0]));
+        Assert.That(second[0].HasBeenUsed, Is.False);
     }
 
     private static void AssertWellFormed(GameAction[] actions)
     {
         foreach (GameAction action in actions)
         {
-            Assert.AreEqual(8, action.GroupPopularityChanges.Length, action.Text);
-            Assert.AreEqual(6, action.GroupStrengthChanges.Length, action.Text);
-            Assert.AreEqual(32, action.Text.Length, action.Text);
+            Assert.That(action.GroupPopularityChanges.Length, Is.EqualTo(8), action.Text);
+            Assert.That(action.GroupStrengthChanges.Length, Is.EqualTo(6), action.Text);
+            Assert.That(action.Text.Length, Is.EqualTo(32), action.Text);
         }
     }
 }

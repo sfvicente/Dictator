@@ -83,7 +83,7 @@ public class EngineTests
 
         bool result = _engine.ShouldNewsHappen();
 
-        Assert.IsTrue(result);
+        Assert.That(result, Is.True);
     }
 
     [Test]
@@ -93,7 +93,7 @@ public class EngineTests
 
         bool result = _engine.ShouldNewsHappen();
 
-        Assert.IsFalse(result);
+        Assert.That(result, Is.False);
         _newsServiceMock.Verify(n => n.DoesUnusedNewsExist(), Times.Never);
     }
 
@@ -129,10 +129,10 @@ public class EngineTests
         _accountServiceMock.Setup(a => a.TransferToSwissBankAccount()).Returns(expectedTransfer);
         _accountServiceMock.Setup(a => a.CanAfford(action)).Returns(true);
 
-        Assert.AreSame(expectedAccount, _engine.GetAccount());
-        Assert.IsFalse(_engine.IsGovernmentBankrupt());
-        Assert.AreSame(expectedTransfer, _engine.TransferToSwissBankAccount());
-        Assert.IsTrue(_engine.CanAfford(action));
+        Assert.That(_engine.GetAccount(), Is.SameAs(expectedAccount));
+        Assert.That(_engine.IsGovernmentBankrupt(), Is.False);
+        Assert.That(_engine.TransferToSwissBankAccount(), Is.SameAs(expectedTransfer));
+        Assert.That(_engine.CanAfford(action), Is.True);
 
         _engine.PayMonthlyCosts();
         _engine.PayFromTreasury(10);
@@ -156,15 +156,15 @@ public class EngineTests
         _warServiceMock.Setup(w => w.ExecuteWar(warStats)).Returns(true);
 
         var (shouldHappen, group) = _engine.ShouldAssassinationAttemptHappen();
-        Assert.IsTrue(shouldHappen);
-        Assert.AreEqual(GroupType.Peasants, group);
-        Assert.AreEqual("The PEASANTS", _engine.GetAssassinationGroupName(GroupType.Peasants));
-        Assert.IsFalse(_engine.IsAssassinationSuccessful());
+        Assert.That(shouldHappen, Is.True);
+        Assert.That(group, Is.EqualTo(GroupType.Peasants));
+        Assert.That(_engine.GetAssassinationGroupName(GroupType.Peasants), Is.EqualTo("The PEASANTS"));
+        Assert.That(_engine.IsAssassinationSuccessful(), Is.False);
 
-        Assert.IsTrue(_engine.DoesConflictExist());
-        Assert.IsTrue(_engine.ShouldWarHappen());
-        Assert.AreSame(warStats, _engine.BeginInvasion());
-        Assert.IsTrue(_engine.ExecuteWar(warStats));
+        Assert.That(_engine.DoesConflictExist(), Is.True);
+        Assert.That(_engine.ShouldWarHappen(), Is.True);
+        Assert.That(_engine.BeginInvasion(), Is.SameAs(warStats));
+        Assert.That(_engine.ExecuteWar(warStats), Is.True);
 
         _engine.ApplyThreatOfWarEffects();
         _warServiceMock.Verify(w => w.ApplyThreatOfWarEffects(), Times.Once);
@@ -187,15 +187,15 @@ public class EngineTests
         _scoreServiceMock.Setup(s => s.GetCurrentHighScore()).Returns(100);
         _scoreServiceMock.Setup(s => s.GetCurrentScore()).Returns(score);
 
-        Assert.IsTrue(_engine.TryTriggerRevoltGroup());
-        Assert.AreSame(revolutionary, _engine.GetRevolutionary());
-        Assert.AreSame(revState, _engine.GetRevolutionState());
-        Assert.IsFalse(_engine.DoesRevolutionSucceed());
-        Assert.IsTrue(_engine.IsPlayerAbleToEscapeByHelicopter());
-        Assert.IsTrue(_engine.IsPlayerAbleToEscapeAfterLosingWar());
-        Assert.IsFalse(_engine.DoesGuerrillaCatchPlayerEscaping());
-        Assert.AreEqual(100, _engine.GetHighScore());
-        Assert.AreSame(score, _engine.GetCurrentScore());
+        Assert.That(_engine.TryTriggerRevoltGroup(), Is.True);
+        Assert.That(_engine.GetRevolutionary(), Is.SameAs(revolutionary));
+        Assert.That(_engine.GetRevolutionState(), Is.SameAs(revState));
+        Assert.That(_engine.DoesRevolutionSucceed(), Is.False);
+        Assert.That(_engine.IsPlayerAbleToEscapeByHelicopter(), Is.True);
+        Assert.That(_engine.IsPlayerAbleToEscapeAfterLosingWar(), Is.True);
+        Assert.That(_engine.DoesGuerrillaCatchPlayerEscaping(), Is.False);
+        Assert.That(_engine.GetHighScore(), Is.EqualTo(100));
+        Assert.That(_engine.GetCurrentScore(), Is.SameAs(score));
 
         _engine.PunishRevolutionaries();
         _engine.ApplyRevolutionCrushedEffects();

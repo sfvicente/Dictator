@@ -23,22 +23,22 @@ public class GameStateTests
         Decision[] decisions = _gameState.GetDecisions();
         News[] news = _gameState.GetNews();
 
-        Assert.AreEqual(1000, account.TreasuryBalance);
-        Assert.AreEqual(60, account.MonthlyCosts);
-        Assert.IsFalse(account.HasSwissBankAccount);
-        Assert.AreEqual(0, account.SwissBankAccountBalance);
+        Assert.That(account.TreasuryBalance, Is.EqualTo(1000));
+        Assert.That(account.MonthlyCosts, Is.EqualTo(60));
+        Assert.That(account.HasSwissBankAccount, Is.False);
+        Assert.That(account.SwissBankAccountBalance, Is.EqualTo(0));
 
-        Assert.AreEqual(24, audiences.Length);
-        Assert.AreEqual(19, decisions.Length);
-        Assert.AreEqual(6, news.Length);
-        Assert.AreEqual(8, _gameState.GetGroups().Length);
-        Assert.AreEqual(4, _gameState.PlayerStrength);
-        Assert.AreEqual(0, _gameState.MonthlyMinimalPopularityAndStrength);
-        Assert.IsFalse(_gameState.HasAmericanLoanBeenGranted);
-        Assert.IsFalse(_gameState.HasRussianLoanBeenGranted);
-        Assert.IsTrue(_gameState.GetGovernment().IsPlayerAlive);
-        Assert.AreEqual(0, _gameState.GetGovernment().Month);
-        Assert.IsNull(_gameState.GetRevolution().RevolutionaryGroup);
+        Assert.That(audiences.Length, Is.EqualTo(24));
+        Assert.That(decisions.Length, Is.EqualTo(19));
+        Assert.That(news.Length, Is.EqualTo(6));
+        Assert.That(_gameState.GetGroups().Length, Is.EqualTo(8));
+        Assert.That(_gameState.PlayerStrength, Is.EqualTo(4));
+        Assert.That(_gameState.MonthlyMinimalPopularityAndStrength, Is.EqualTo(0));
+        Assert.That(_gameState.HasAmericanLoanBeenGranted, Is.False);
+        Assert.That(_gameState.HasRussianLoanBeenGranted, Is.False);
+        Assert.That(_gameState.GetGovernment().IsPlayerAlive, Is.True);
+        Assert.That(_gameState.GetGovernment().Month, Is.EqualTo(0));
+        Assert.That(_gameState.GetRevolution().RevolutionaryGroup, Is.Null);
     }
 
     [Test]
@@ -58,17 +58,17 @@ public class GameStateTests
 
         _gameState.Initialise();
 
-        Assert.AreSame(government, _gameState.GetGovernment(), "Services hold this instance, so it must be reset in place.");
-        Assert.IsTrue(government.IsPlayerAlive);
-        Assert.IsFalse(government.HasHelicopter);
-        Assert.AreEqual(0, government.Month);
-        Assert.AreEqual(0, government.PlotBonus);
-        Assert.AreEqual(10, government.MonthlyRevolutionStrength);
-        Assert.AreEqual(120, government.HighScore, "The high score of the session must survive a new game.");
-        Assert.AreEqual(4, _gameState.PlayerStrength);
-        Assert.AreEqual(0, _gameState.MonthlyMinimalPopularityAndStrength);
-        Assert.IsFalse(_gameState.HasAmericanLoanBeenGranted);
-        Assert.IsFalse(_gameState.HasRussianLoanBeenGranted);
+        Assert.That(_gameState.GetGovernment(), Is.SameAs(government), "Services hold this instance, so it must be reset in place.");
+        Assert.That(government.IsPlayerAlive, Is.True);
+        Assert.That(government.HasHelicopter, Is.False);
+        Assert.That(government.Month, Is.EqualTo(0));
+        Assert.That(government.PlotBonus, Is.EqualTo(0));
+        Assert.That(government.MonthlyRevolutionStrength, Is.EqualTo(10));
+        Assert.That(government.HighScore, Is.EqualTo(120), "The high score of the session must survive a new game.");
+        Assert.That(_gameState.PlayerStrength, Is.EqualTo(4));
+        Assert.That(_gameState.MonthlyMinimalPopularityAndStrength, Is.EqualTo(0));
+        Assert.That(_gameState.HasAmericanLoanBeenGranted, Is.False);
+        Assert.That(_gameState.HasRussianLoanBeenGranted, Is.False);
     }
 
     [Test]
@@ -80,8 +80,8 @@ public class GameStateTests
 
         _gameState.Initialise();
 
-        Assert.IsFalse(_gameState.GetAudiences().Any(a => a.HasBeenUsed));
-        Assert.IsFalse(_gameState.GetDecisions().Any(d => d.HasBeenUsed));
-        Assert.IsFalse(_gameState.GetNews().Any(n => n.HasBeenUsed));
+        Assert.That(_gameState.GetAudiences().Any(a => a.HasBeenUsed), Is.False);
+        Assert.That(_gameState.GetDecisions().Any(d => d.HasBeenUsed), Is.False);
+        Assert.That(_gameState.GetNews().Any(n => n.HasBeenUsed), Is.False);
     }
 }
