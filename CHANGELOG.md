@@ -12,6 +12,7 @@ are in the git history.
   window's title.
 - `?seed=` in the web edition's address does the same in the browser. The page shows the seed in use with a link to
   replay or share the game.
+- Web edition: the sound and CRT scanline settings are remembered in the browser.
 - Playwright browser smoke tests for the web edition, run in CI before every GitHub Pages deploy.
 - Code coverage collected on every CI run, with a summary on the run page and an HTML report as an artifact.
 

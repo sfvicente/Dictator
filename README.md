@@ -60,7 +60,7 @@ The game is played entirely from the keyboard, as on the original Spectrum:
 | Any key | Continue to the next screen |
 
 In the browser edition you can also click the on-screen keys below the display, and toggle the CRT scanlines and sound from the
-header.
+header. Both settings are remembered for your next visit.
 
 ## Play Online or Locally
 

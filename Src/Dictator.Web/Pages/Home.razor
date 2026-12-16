@@ -64,6 +64,14 @@
     private bool _soundEnabled = true;
     private bool _initialized = false;
 
+    protected override void OnInitialized()
+    {
+        // Read without awaiting, so the page is never shown with the wrong settings first.
+        var js = (IJSInProcessRuntime)JS;
+        _crtScanlines = js.Invoke<bool>("spectrumDisplay.getScanlinesEnabled");
+        _soundEnabled = js.Invoke<bool>("spectrumDisplay.getSoundEnabled");
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -129,6 +137,7 @@
     private async Task ToggleScanlines()
     {
         _crtScanlines = !_crtScanlines;
+        await JS.InvokeVoidAsync("spectrumDisplay.setScanlinesEnabled", _crtScanlines);
         await FocusContainerAsync();
     }
 

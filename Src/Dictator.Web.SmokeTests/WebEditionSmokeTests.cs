@@ -152,6 +152,30 @@ public class WebEditionSmokeTests
     }
 
     [Test]
+    public async Task SoundAndScanlineSettings_AreKeptAfterAReload()
+    {
+        ILocator scanlines = _page.Locator(".header-controls button").Nth(0);
+        ILocator sound = _page.Locator(".header-controls button").Nth(1);
+
+        await _page.GotoAsync(_host!.BaseUrl);
+        await _page.WaitForSelectorAsync(CanvasSelector, new PageWaitForSelectorOptions { Timeout = 60_000 });
+        Assert.That(await scanlines.InnerTextAsync(), Is.EqualTo("CRT: ON"), "Scanlines should be on by default.");
+        Assert.That(await sound.InnerTextAsync(), Is.EqualTo("BEEP: ON"), "Sound should be on by default.");
+
+        await scanlines.ClickAsync();
+        await sound.ClickAsync();
+        await _page.WaitForFunctionAsync(
+            "() => localStorage.getItem('dictator_scanlines') === 'off' && localStorage.getItem('dictator_sound') === 'off'");
+        await _page.ReloadAsync();
+        await _page.WaitForSelectorAsync(CanvasSelector, new PageWaitForSelectorOptions { Timeout = 60_000 });
+
+        Assert.That(await scanlines.InnerTextAsync(), Is.EqualTo("CRT: OFF"));
+        Assert.That(await sound.InnerTextAsync(), Is.EqualTo("BEEP: OFF"));
+        Assert.That(await _page.Locator(".monitor-frame.crt-scanlines").CountAsync(), Is.EqualTo(0));
+        Assert.That(_pageErrors, Is.Empty, "Unhandled page errors: " + string.Join(" | ", _pageErrors));
+    }
+
+    [Test]
     public async Task SeedInTheAddress_IsUsedAndShownWithAReplayLink()
     {
         await _page.GotoAsync(_host!.BaseUrl + "?seed=42");

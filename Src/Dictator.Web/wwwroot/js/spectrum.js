@@ -189,7 +189,7 @@ window.spectrumDisplay = (() => {
     let lastBorderColor = 1;
     let flashInverted = false;
     let flashInterval = null;
-    let soundEnabled = true;
+    let soundEnabled = getSetting('sound', true);
     let audioCtx = null;
     let anthemTimer = null;
 
@@ -270,8 +270,39 @@ window.spectrumDisplay = (() => {
         ctx.putImageData(imgData, 0, 0);
     }
 
+    // On/off settings are kept in the browser, so they survive a reload.
+    function getSetting(name, defaultValue) {
+        try {
+            const val = localStorage.getItem('dictator_' + name);
+            return val === null ? defaultValue : val === 'on';
+        } catch {
+            return defaultValue;
+        }
+    }
+
+    function setSetting(name, enabled) {
+        try {
+            localStorage.setItem('dictator_' + name, enabled ? 'on' : 'off');
+        } catch {
+            // Ignore storage errors: the setting then lasts until the page is closed
+        }
+    }
+
+    function getSoundEnabled() {
+        return soundEnabled;
+    }
+
+    function getScanlinesEnabled() {
+        return getSetting('scanlines', true);
+    }
+
+    function setScanlinesEnabled(enabled) {
+        setSetting('scanlines', enabled);
+    }
+
     function setSoundEnabled(enabled) {
         soundEnabled = enabled;
+        setSetting('sound', enabled);
         if (!enabled) {
             stopAnthem();
         }
@@ -423,7 +454,10 @@ window.spectrumDisplay = (() => {
         playEffect,
         startAnthem,
         stopAnthem,
+        getSoundEnabled,
         setSoundEnabled,
+        getScanlinesEnabled,
+        setScanlinesEnabled,
         getHighScore,
         setHighScore
     };
