@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A Spectrum screen: blue border, black paper, a "D" on the 8x8 character grid and the rainbow stripe. -->
+  <rect width="64" height="64" fill="#0000d7"/>
+  <rect x="6" y="6" width="52" height="52" fill="#000"/>
+  <path fill="#fff" d="M12 12h18v6h6v6h6v16h-6v6h-6v6H12zm8 8v24h6v-4h6V24h-6v-4z"/>
+  <g>
+    <path fill="#f00" d="M34 58 58 34v6L40 58z"/>
+    <path fill="#ff0" d="M40 58 58 40v6L46 58z"/>
+    <path fill="#0f0" d="M46 58 58 46v6l-6 6z"/>
+    <path fill="#0ff" d="M52 58l6-6v6z"/>
+  </g>
+</svg>

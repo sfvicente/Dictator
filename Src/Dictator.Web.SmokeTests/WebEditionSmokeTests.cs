@@ -114,6 +114,27 @@ public class WebEditionSmokeTests
     }
 
     [Test]
+    public async Task PageHead_PointsToImagesThatArePublished()
+    {
+        const string siteAddress = "https://sfvicente.github.io/Dictator/";
+
+        await _page.GotoAsync(_host!.BaseUrl);
+
+        string? icon = await _page.Locator("link[rel=icon]").GetAttributeAsync("href");
+        string? touchIcon = await _page.Locator("link[rel=apple-touch-icon]").GetAttributeAsync("href");
+        string? preview = await _page.Locator("meta[property='og:image']").GetAttributeAsync("content");
+        Assert.That(preview, Does.StartWith(siteAddress), "Link previews need an absolute address.");
+
+        foreach (string path in new[] { icon!, touchIcon!, preview![siteAddress.Length..] })
+        {
+            // A missing file is answered with the page itself, so check the type as well as the status.
+            IAPIResponse response = await _page.APIRequest.GetAsync($"{_host.BaseUrl}/{path}");
+            Assert.That(response.Status, Is.EqualTo(200), path);
+            Assert.That(response.Headers["content-type"], Does.StartWith("image/"), path);
+        }
+    }
+
+    [Test]
     public async Task IntroScreen_FlashAttributesAnimateWithoutInput()
     {
         await _page.GotoAsync(_host!.BaseUrl);
