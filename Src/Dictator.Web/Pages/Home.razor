@@ -112,19 +112,10 @@
 
     private async Task HandleKeyDown(KeyboardEventArgs e)
     {
-        // Holding a key down must not fire it repeatedly through the following screens and questions.
-        if (e.Repeat)
+        if (WebKeyboard.ToGameKey(e) is ConsoleKey key)
         {
-            return;
+            await SendKey(key);
         }
-
-        if (e.Key is "Shift" or "Control" or "Alt" or "Meta" or "Tab" or "F5" or "F12")
-        {
-            return;
-        }
-
-        ConsoleKey mappedKey = MapKeyboardKey(e.Key);
-        await SendKey(mappedKey);
     }
 
     private async Task SendKey(ConsoleKey key)
@@ -158,29 +149,6 @@
         {
             // Ignore focus errors
         }
-    }
-
-    private static ConsoleKey MapKeyboardKey(string key)
-    {
-        if (string.IsNullOrEmpty(key)) return ConsoleKey.Spacebar;
-
-        return key.ToUpperInvariant() switch
-        {
-            "Y" => ConsoleKey.Y,
-            "N" => ConsoleKey.N,
-            "1" => ConsoleKey.D1,
-            "2" => ConsoleKey.D2,
-            "3" => ConsoleKey.D3,
-            "4" => ConsoleKey.D4,
-            "5" => ConsoleKey.D5,
-            "6" => ConsoleKey.D6,
-            "7" => ConsoleKey.D7,
-            "8" => ConsoleKey.D8,
-            "9" => ConsoleKey.D9,
-            "0" => ConsoleKey.D0,
-            "ENTER" => ConsoleKey.Enter,
-            _ => ConsoleKey.Spacebar
-        };
     }
 
     public void Dispose()

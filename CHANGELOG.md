@@ -30,6 +30,8 @@ are in the git history.
 - Centred text is placed at the true centre of the 32-column screen instead of one column to the left.
 - Web edition: held-down keys no longer repeat, a key pressed early can no longer answer a decision that has not been
   shown yet, and a crash in the game loop now shows Blazor's error banner instead of freezing the game.
+- Web edition: browser shortcuts such as Ctrl+C, and keys such as F11 or the volume keys, no longer count as a key press
+  in the game.
 - Decision option numbers below 1 are rejected instead of reading outside the option list.
 - The group catalog was defined twice; it now lives in one place.
 - Typos and misleading comments in the web edition's keyboard hint and the assassination rules.

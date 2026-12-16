@@ -113,7 +113,7 @@ The game rules are kept separate from the user interface, so both editions share
 | `Src/Dictator.Web` | `Dictator.Web` | Browser edition (Blazor WebAssembly): an `IConsoleService` that draws on a ZX Spectrum-style canvas, and an async version of the game loop. |
 | `Src/Dictator.Core.Tests` | `Dictator.Core.Tests` | Unit tests for the game rules. |
 | `Src/Dictator.ConsoleInterfaces.Tests` | `Dictator.ConsoleInterfaces.Tests` | Unit tests for the screens, the console game loop and the dependency injection setup. |
-| `Src/Dictator.Web.Tests` | `Dictator.Web.Tests` | Unit tests for the web edition's game loop, canvas console and seed links. |
+| `Src/Dictator.Web.Tests` | `Dictator.Web.Tests` | Unit tests for the web edition's game loop, canvas console, keyboard and seed links. |
 | `Src/Dictator.Web.SmokeTests` | `Dictator.Web.SmokeTests` | Browser smoke tests that load the published web edition in headless Chromium. |
 
 Many comments in the engine reference the line numbers of the original Sinclair BASIC listing that the logic was ported from.
