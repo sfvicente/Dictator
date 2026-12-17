@@ -196,6 +196,39 @@ public class WebEditionSmokeTests
         Assert.That(_pageErrors, Is.Empty, "Unhandled page errors: " + string.Join(" | ", _pageErrors));
     }
 
+    [TestCase("Enter")]
+    [TestCase("Space")]
+    public async Task PressingAFocusedOnScreenKey_SendsOnlyThatKey(string pressedKey)
+    {
+        // Every key sent to the game plays a click: keyYes for Y, keyNo for any other key.
+        await _page.AddInitScriptAsync(@"(() => {
+            window.__keyClicks = [];
+            let display;
+            Object.defineProperty(window, 'spectrumDisplay', {
+                configurable: true,
+                get() { return display; },
+                set(value) {
+                    const playEffect = value.playEffect;
+                    value.playEffect = name => {
+                        if (name === 'keyYes' || name === 'keyNo') window.__keyClicks.push(name);
+                        return playEffect(name);
+                    };
+                    display = value;
+                }
+            });
+        })();");
+        await _page.GotoAsync(_host!.BaseUrl);
+        await _page.WaitForSelectorAsync(CanvasSelector, new PageWaitForSelectorOptions { Timeout = 60_000 });
+
+        // As a keyboard user would: move to the on-screen Y key and press it.
+        await _page.Locator(".keypad-bar .key-yes").FocusAsync();
+        await _page.Keyboard.PressAsync(pressedKey);
+        await _page.WaitForTimeoutAsync(500);
+
+        Assert.That(await _page.EvaluateAsync<string[]>("() => window.__keyClicks"), Is.EqualTo(new[] { "keyYes" }),
+            "Pressing the focused on-screen Y key should send Y alone, not the key used to press it.");
+    }
+
     [Test]
     public async Task SeedInTheAddress_IsUsedAndShownWithAReplayLink()
     {

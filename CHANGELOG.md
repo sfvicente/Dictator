@@ -34,6 +34,8 @@ are in the git history.
   shown yet, and a crash in the game loop now shows Blazor's error banner instead of freezing the game.
 - Web edition: browser shortcuts such as Ctrl+C, and keys such as F11 or the volume keys, no longer count as a key press
   in the game.
+- Web edition: pressing a focused on-screen key with Enter or Space now sends that key. It used to send Enter or Space
+  instead, so choosing YES with the keyboard answered no.
 - Decision option numbers below 1 are rejected instead of reading outside the option list.
 - The group catalog was defined twice; it now lives in one place.
 - Typos and misleading comments in the web edition's keyboard hint and the assassination rules.

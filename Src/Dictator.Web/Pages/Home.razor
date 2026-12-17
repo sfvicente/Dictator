@@ -14,7 +14,7 @@
             <div class="rainbow-stripe"></div>
             <h1>ZX Spectrum 48K — Dictator (1983)</h1>
         </div>
-        <div class="header-controls">
+        <div class="header-controls" @onkeydown="HandleKeyDownOnButton" @onkeydown:stopPropagation>
             <button class="tool-btn @(_crtScanlines ? "active" : "")" @onclick="ToggleScanlines">
                 CRT: @(_crtScanlines ? "ON" : "OFF")
             </button>
@@ -28,7 +28,7 @@
         <canvas id="spectrum-canvas" class="spectrum-canvas" width="320" height="256"></canvas>
     </div>
 
-    <div class="keypad-bar">
+    <div class="keypad-bar" @onkeydown="HandleKeyDownOnButton" @onkeydown:stopPropagation>
         <button class="zx-key key-any" @onclick="() => SendKey(ConsoleKey.Spacebar)">KEY / SPACE</button>
         <button class="zx-key key-yes" @onclick="() => SendKey(ConsoleKey.Y)">Y (YES)</button>
         <button class="zx-key key-no" @onclick="() => SendKey(ConsoleKey.N)">N (NO)</button>
@@ -123,6 +123,16 @@
         if (WebKeyboard.ToGameKey(e) is ConsoleKey key)
         {
             await SendKey(key);
+        }
+    }
+
+    // Enter and Space on a focused button press that button, so leave them to it. Moving the focus to the game
+    // straight away, as a game key does, would stop the button from ever being pressed.
+    private async Task HandleKeyDownOnButton(KeyboardEventArgs e)
+    {
+        if (!WebKeyboard.PressesButton(e))
+        {
+            await HandleKeyDown(e);
         }
     }
 

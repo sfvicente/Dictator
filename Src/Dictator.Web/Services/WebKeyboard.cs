@@ -18,6 +18,14 @@ public static class WebKeyboard
     ];
 
     /// <summary>
+    ///     Tells whether a key press activates a focused button, as Enter and Space do. Such a press is the button's,
+    ///     and must not also reach the game as a key of its own.
+    /// </summary>
+    /// <param name="e">The browser's key press.</param>
+    /// <returns><c>true</c> for Enter and Space.</returns>
+    public static bool PressesButton(KeyboardEventArgs e) => e.Key is "Enter" or " ";
+
+    /// <summary>
     ///     Gets the game key for a key press in the browser.
     /// </summary>
     /// <param name="e">The browser's key press.</param>

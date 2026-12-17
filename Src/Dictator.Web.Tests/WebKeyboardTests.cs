@@ -65,6 +65,16 @@ public class WebKeyboardTests
         Assert.That(WebKeyboard.ToGameKey(new KeyboardEventArgs { Key = "3", ShiftKey = true }), Is.EqualTo(ConsoleKey.D3));
     }
 
+    [TestCase("Enter", true)]
+    [TestCase(" ", true)]
+    [TestCase("y", false)]
+    [TestCase("1", false)]
+    [TestCase("Escape", false)]
+    public void PressesButton_IsTrueOnlyForEnterAndSpace(string key, bool expected)
+    {
+        Assert.That(WebKeyboard.PressesButton(new KeyboardEventArgs { Key = key }), Is.EqualTo(expected));
+    }
+
     [Test]
     public void ToGameKey_WithAHeldDownKeyRepeating_IsIgnored()
     {
