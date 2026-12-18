@@ -292,3 +292,92 @@ body {
         font-size: 0.78rem;
     }
 }
+
+/*
+    Phones held sideways: the screen takes the full height on the left, with the header, keys and notes beside it, so
+    the screen and the keys can be seen together.
+*/
+@media (orientation: landscape) and (max-height: 520px) {
+    body {
+        align-items: flex-start;
+    }
+
+    #app {
+        max-width: none;
+        padding: 8px;
+    }
+
+    .spectrum-shell {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto auto auto 1fr;
+        align-items: start;
+        gap: 8px 12px;
+    }
+
+    .monitor-frame {
+        grid-column: 1;
+        grid-row: 1 / 5;
+    }
+
+    .spectrum-header,
+    .keypad-bar,
+    .footer-note {
+        grid-column: 2;
+    }
+
+    .spectrum-header {
+        gap: 8px;
+        padding: 6px 8px;
+    }
+
+    .brand-title h1 {
+        font-size: 0.72rem;
+        letter-spacing: 0.03em;
+    }
+
+    .rainbow-stripe {
+        display: none;
+    }
+
+    .tool-btn {
+        padding: 5px 7px;
+        font-size: 0.72rem;
+        white-space: nowrap;
+    }
+
+    .spectrum-canvas {
+        /*
+            As tall as the window allows: #app padding (2 x 8px) and the monitor frame (2 x 12px padding, 2 x 2px
+            border). Narrower when that would leave less than 260px for the keys.
+        */
+        width: auto;
+        max-width: none;
+        height: min(calc(100svh - 44px), calc((100vw - 304px) * 0.8));
+    }
+
+    .keypad-bar {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .zx-key,
+    .zx-key.key-any {
+        min-width: 0;
+        padding: 8px 0;
+        font-size: 0.8rem;
+    }
+
+    .zx-key.key-any,
+    .zx-key.key-yes,
+    .zx-key.key-no {
+        grid-column: span 2;
+        font-size: 0.7rem;
+    }
+
+    .footer-note {
+        font-size: 0.7rem;
+    }
+}

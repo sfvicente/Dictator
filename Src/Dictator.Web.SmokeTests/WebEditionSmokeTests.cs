@@ -251,6 +251,29 @@ public class WebEditionSmokeTests
         }
     }
 
+    [TestCase(568, 320)]
+    [TestCase(740, 360)]
+    [TestCase(844, 390)]
+    public async Task OnASidewaysPhone_TheScreenAndKeysFitWithoutScrolling(int width, int height)
+    {
+        IPage page = await OpenOnPhoneAsync(width, height);
+
+        try
+        {
+            PhoneLayout layout = await MeasureLayoutAsync(page);
+
+            Assert.That(layout.PageWidth, Is.LessThanOrEqualTo(width), "Nothing should stick out sideways.");
+            Assert.That(layout.PageHeight, Is.LessThanOrEqualTo(height), "The page should not need scrolling.");
+            Assert.That(layout.ScreenBottom, Is.LessThanOrEqualTo(height));
+            Assert.That(layout.KeysBottom, Is.LessThanOrEqualTo(height));
+            Assert.That(layout.SmallestKeyHeight, Is.GreaterThanOrEqualTo(44), "Keys should be big enough to tap.");
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
+    }
+
     [Test]
     public async Task SeedInTheAddress_IsUsedAndShownWithAReplayLink()
     {

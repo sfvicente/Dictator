@@ -24,7 +24,7 @@ are in the git history.
 - Clearer names: `Engine.PurchaseHelicopter` (was `PurchasedHelicopter`) and the session `HighScore` (was `LastScore`).
 - Nullable reference checks are on in the core tests project.
 - Web edition on phones held upright: a compact header, the on-screen keys in two even rows and large enough to tap,
-  and quick taps no longer zoom the page.
+  and quick taps no longer zoom the page. Held sideways, the keys sit beside the screen so both fit without scrolling.
 - The README covers controls, the project structure, building, testing, coverage and replaying a game.
 
 ### Fixed
