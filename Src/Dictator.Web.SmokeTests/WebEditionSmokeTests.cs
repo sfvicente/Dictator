@@ -229,6 +229,28 @@ public class WebEditionSmokeTests
             "Pressing the focused on-screen Y key should send Y alone, not the key used to press it.");
     }
 
+    [TestCase(320, 568)]
+    [TestCase(360, 740)]
+    [TestCase(390, 844)]
+    public async Task OnAnUprightPhone_EverythingFitsAcrossAndTheKeysFormTwoRows(int width, int height)
+    {
+        IPage page = await OpenOnPhoneAsync(width, height);
+
+        try
+        {
+            PhoneLayout layout = await MeasureLayoutAsync(page);
+
+            Assert.That(layout.PageWidth, Is.LessThanOrEqualTo(width), "Nothing should stick out sideways.");
+            Assert.That(layout.ScreenRight, Is.LessThanOrEqualTo(width));
+            Assert.That(layout.KeyRows, Is.EqualTo(2), "The on-screen keys should form two even rows.");
+            Assert.That(layout.SmallestKeyHeight, Is.GreaterThanOrEqualTo(44), "Keys should be big enough to tap.");
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
+    }
+
     [Test]
     public async Task SeedInTheAddress_IsUsedAndShownWithAReplayLink()
     {
@@ -331,6 +353,47 @@ public class WebEditionSmokeTests
             await new Promise(resolve => setTimeout(resolve, 400));
             return screen.effects === 0 && screen.renders === before;
         }", null, new PageWaitForFunctionOptions { Timeout = 30_000, PollingInterval = 50 });
+
+    private async Task<IPage> OpenOnPhoneAsync(int width, int height)
+    {
+        IPage page = await _browser!.NewPageAsync(new BrowserNewPageOptions
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height },
+            IsMobile = true,
+            HasTouch = true
+        });
+        page.PageError += (_, message) => _pageErrors.Add(message);
+        await page.GotoAsync(_host!.BaseUrl);
+        await page.WaitForSelectorAsync(CanvasSelector, new PageWaitForSelectorOptions { Timeout = 60_000 });
+        return page;
+    }
+
+    private static Task<PhoneLayout> MeasureLayoutAsync(IPage page) =>
+        page.EvaluateAsync<PhoneLayout>(@"() => {
+            const screen = document.querySelector('.monitor-frame').getBoundingClientRect();
+            const keys = [...document.querySelectorAll('.keypad-bar .zx-key')].map(key => key.getBoundingClientRect());
+            return {
+                pageWidth: document.documentElement.scrollWidth,
+                pageHeight: document.documentElement.scrollHeight,
+                screenRight: screen.right,
+                screenBottom: screen.bottom,
+                keysBottom: Math.max(...keys.map(key => key.bottom)),
+                keyRows: new Set(keys.map(key => Math.round(key.top))).size,
+                smallestKeyHeight: Math.min(...keys.map(key => key.height))
+            };
+        }");
+
+    // Filled in by Playwright from the measurements, so it needs settable properties.
+    private sealed class PhoneLayout
+    {
+        public double PageWidth { get; set; }
+        public double PageHeight { get; set; }
+        public double ScreenRight { get; set; }
+        public double ScreenBottom { get; set; }
+        public double KeysBottom { get; set; }
+        public int KeyRows { get; set; }
+        public double SmallestKeyHeight { get; set; }
+    }
 
     private Task<string> GetCanvasSnapshotAsync() =>
         _page.EvaluateAsync<string>("() => document.querySelector('#spectrum-canvas').toDataURL()");
