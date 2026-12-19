@@ -1,0 +1,14 @@
+<Project>
+
+  <!-- Settings shared by every project in the solution. -->
+  <PropertyGroup>
+    <!-- The build has no warnings, and this keeps it that way. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!--
+      Except for newly published package vulnerabilities (NuGet audit): those depend on the day of the build, not on
+      the code, and must not suddenly stop the site from deploying. They are still reported as warnings.
+    -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+
+</Project>

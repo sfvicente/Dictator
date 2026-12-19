@@ -127,6 +127,9 @@ dotnet build Src/Dictator.sln
 dotnet test Src/Dictator.sln
 ```
 
+Compiler and analyzer warnings fail the build (set in `Src/Directory.Build.props`). The one exception is a warning that a
+package has a newly published vulnerability: it stays a warning, so that it cannot block a deploy on its own.
+
 The browser smoke tests are skipped unless they are pointed at a published copy of the web edition. To run them:
 
 ```bash
