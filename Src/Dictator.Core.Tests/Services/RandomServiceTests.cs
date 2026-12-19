@@ -47,7 +47,10 @@ public class RandomServiceTests
     [Test]
     public void Constructor_WithTheSameSeed_ProducesTheSameSequence()
     {
-        Assert.That(Draw(new RandomService(42)), Is.EqualTo(Draw(new RandomService(42))));
+        int[] first = Draw(new RandomService(42));
+        int[] second = Draw(new RandomService(42));
+
+        Assert.That(second, Is.EqualTo(first));
     }
 
     [Test]
