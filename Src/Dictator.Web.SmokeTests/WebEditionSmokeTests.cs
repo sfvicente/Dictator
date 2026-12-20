@@ -275,6 +275,31 @@ public class WebEditionSmokeTests
     }
 
     [Test]
+    public async Task GameArea_ShowsItHasTheKeyboardByItsFrameNotAnOutline()
+    {
+        const string measure = @"() => {
+            const shell = document.querySelector('.spectrum-shell');
+            return [
+                document.activeElement === shell ? 'focused' : 'not focused',
+                getComputedStyle(shell).outlineStyle,
+                getComputedStyle(document.querySelector('.monitor-frame')).borderTopColor
+            ];
+        }";
+
+        await _page.GotoAsync(_host!.BaseUrl);
+        await _page.WaitForSelectorAsync(CanvasSelector, new PageWaitForSelectorOptions { Timeout = 60_000 });
+        await _page.WaitForFunctionAsync("() => document.activeElement === document.querySelector('.spectrum-shell')");
+        string[] focused = await _page.EvaluateAsync<string[]>(measure);
+
+        await _page.EvaluateAsync("() => document.activeElement.blur()");
+        string[] blurred = await _page.EvaluateAsync<string[]>(measure);
+
+        Assert.That(focused[1], Is.EqualTo("none"), "The browser's focus outline should not be drawn around the game.");
+        Assert.That(blurred[0], Is.EqualTo("not focused"));
+        Assert.That(blurred[2], Is.Not.EqualTo(focused[2]), "The screen's frame should show whether the game has the keyboard.");
+    }
+
+    [Test]
     public async Task SeedInTheAddress_IsUsedAndShownWithAReplayLink()
     {
         await _page.GotoAsync(_host!.BaseUrl + "?seed=42");

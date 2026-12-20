@@ -26,6 +26,8 @@ are in the git history.
 - Compiler and analyzer warnings now fail the build, and NUnit's code checks run in every test project.
 - Web edition on phones held upright: a compact header, the on-screen keys in two even rows and large enough to tap,
   and quick taps no longer zoom the page. Held sideways, the keys sit beside the screen so both fit without scrolling.
+- Web edition: the white focus outline around the whole game is gone. The screen's frame is lit instead while typed keys
+  go to the game.
 - The README covers controls, the project structure, building, testing, coverage and replaying a game.
 
 ### Fixed
