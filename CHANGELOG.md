@@ -28,6 +28,8 @@ are in the git history.
   and quick taps no longer zoom the page. Held sideways, the keys sit beside the screen so both fit without scrolling.
 - Web edition: the white focus outline around the whole game is gone. The screen's frame is lit instead while typed keys
   go to the game.
+- Web edition: the screen shrinks to fit shorter windows, so the screen and keys fit without scrolling on laptops such
+  as 1280 × 720 and 1366 × 768.
 - The README covers controls, the project structure, building, testing, coverage and replaying a game.
 
 ### Fixed

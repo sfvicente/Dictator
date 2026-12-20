@@ -234,11 +234,11 @@ public class WebEditionSmokeTests
     [TestCase(390, 844)]
     public async Task OnAnUprightPhone_EverythingFitsAcrossAndTheKeysFormTwoRows(int width, int height)
     {
-        IPage page = await OpenOnPhoneAsync(width, height);
+        IPage page = await OpenAtSizeAsync(width, height, isPhone: true);
 
         try
         {
-            PhoneLayout layout = await MeasureLayoutAsync(page);
+            PageLayout layout = await MeasureLayoutAsync(page);
 
             Assert.That(layout.PageWidth, Is.LessThanOrEqualTo(width), "Nothing should stick out sideways.");
             Assert.That(layout.ScreenRight, Is.LessThanOrEqualTo(width));
@@ -256,11 +256,11 @@ public class WebEditionSmokeTests
     [TestCase(844, 390)]
     public async Task OnASidewaysPhone_TheScreenAndKeysFitWithoutScrolling(int width, int height)
     {
-        IPage page = await OpenOnPhoneAsync(width, height);
+        IPage page = await OpenAtSizeAsync(width, height, isPhone: true);
 
         try
         {
-            PhoneLayout layout = await MeasureLayoutAsync(page);
+            PageLayout layout = await MeasureLayoutAsync(page);
 
             Assert.That(layout.PageWidth, Is.LessThanOrEqualTo(width), "Nothing should stick out sideways.");
             Assert.That(layout.PageHeight, Is.LessThanOrEqualTo(height), "The page should not need scrolling.");
@@ -297,6 +297,28 @@ public class WebEditionSmokeTests
         Assert.That(focused[1], Is.EqualTo("none"), "The browser's focus outline should not be drawn around the game.");
         Assert.That(blurred[0], Is.EqualTo("not focused"));
         Assert.That(blurred[2], Is.Not.EqualTo(focused[2]), "The screen's frame should show whether the game has the keyboard.");
+    }
+
+    [TestCase(1024, 600)]
+    [TestCase(1280, 720)]
+    [TestCase(1366, 768)]
+    [TestCase(1920, 1080)]
+    public async Task InALaptopOrDesktopWindow_TheScreenAndKeysFitWithoutScrolling(int width, int height)
+    {
+        IPage page = await OpenAtSizeAsync(width, height, isPhone: false);
+
+        try
+        {
+            PageLayout layout = await MeasureLayoutAsync(page);
+
+            Assert.That(layout.PageWidth, Is.LessThanOrEqualTo(width), "Nothing should stick out sideways.");
+            Assert.That(layout.ScreenBottom, Is.LessThanOrEqualTo(height), "The whole screen should be in view.");
+            Assert.That(layout.KeysBottom, Is.LessThanOrEqualTo(height), "The on-screen keys should be in view too.");
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
     }
 
     [Test]
@@ -402,13 +424,13 @@ public class WebEditionSmokeTests
             return screen.effects === 0 && screen.renders === before;
         }", null, new PageWaitForFunctionOptions { Timeout = 30_000, PollingInterval = 50 });
 
-    private async Task<IPage> OpenOnPhoneAsync(int width, int height)
+    private async Task<IPage> OpenAtSizeAsync(int width, int height, bool isPhone)
     {
         IPage page = await _browser!.NewPageAsync(new BrowserNewPageOptions
         {
             ViewportSize = new ViewportSize { Width = width, Height = height },
-            IsMobile = true,
-            HasTouch = true
+            IsMobile = isPhone,
+            HasTouch = isPhone
         });
         page.PageError += (_, message) => _pageErrors.Add(message);
         await page.GotoAsync(_host!.BaseUrl);
@@ -416,23 +438,25 @@ public class WebEditionSmokeTests
         return page;
     }
 
-    private static Task<PhoneLayout> MeasureLayoutAsync(IPage page) =>
-        page.EvaluateAsync<PhoneLayout>(@"() => {
+    private static Task<PageLayout> MeasureLayoutAsync(IPage page) =>
+        page.EvaluateAsync<PageLayout>(@"() => {
             const screen = document.querySelector('.monitor-frame').getBoundingClientRect();
             const keys = [...document.querySelectorAll('.keypad-bar .zx-key')].map(key => key.getBoundingClientRect());
+            // Measured from the top of the page, in case focusing the game scrolled it.
+            const top = window.scrollY;
             return {
                 pageWidth: document.documentElement.scrollWidth,
                 pageHeight: document.documentElement.scrollHeight,
                 screenRight: screen.right,
-                screenBottom: screen.bottom,
-                keysBottom: Math.max(...keys.map(key => key.bottom)),
+                screenBottom: screen.bottom + top,
+                keysBottom: Math.max(...keys.map(key => key.bottom)) + top,
                 keyRows: new Set(keys.map(key => Math.round(key.top))).size,
                 smallestKeyHeight: Math.min(...keys.map(key => key.height))
             };
         }");
 
     // Filled in by Playwright from the measurements, so it needs settable properties.
-    private sealed class PhoneLayout
+    private sealed class PageLayout
     {
         public double PageWidth { get; set; }
         public double PageHeight { get; set; }

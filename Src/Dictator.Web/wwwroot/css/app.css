@@ -151,8 +151,11 @@ body {
     display: block;
     width: 768px;
     height: 614px;
-    /* #app padding (2 x 16px) and the monitor frame (2 x 12px padding, 2 x 2px border). */
-    max-width: calc(100vw - 60px);
+    /*
+        As wide as the window allows: #app padding (2 x 16px) and the monitor frame (2 x 12px padding, 2 x 2px border).
+        And no taller than leaves room for the header and keys below it: about 210px in all, at the 5:4 screen shape.
+    */
+    max-width: min(calc(100vw - 60px), calc((100svh - 210px) * 1.25));
     height: auto;
     aspect-ratio: 320 / 256;
     image-rendering: pixelated;
@@ -276,8 +279,8 @@ body {
     }
 
     .spectrum-canvas {
-        /* #app padding is 2 x 10px here. */
-        max-width: calc(100vw - 48px);
+        /* #app padding is 2 x 10px here, and the header can take two lines. */
+        max-width: min(calc(100vw - 48px), calc((100svh - 250px) * 1.25));
     }
 
     .keypad-bar {
