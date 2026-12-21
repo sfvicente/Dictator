@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 
 namespace Dictator.Web.SmokeTests;
@@ -29,8 +30,25 @@ public sealed class StaticSiteHost : IAsyncDisposable
     private readonly string _webRoot;
     private readonly CancellationTokenSource _cts = new();
     private readonly Task _loop;
+    private readonly ConcurrentQueue<string> _errors = new();
 
     public string BaseUrl { get; }
+
+    /// <summary>
+    ///     Returns the requests that could not be served since the last call, and forgets them. A file that cannot be
+    ///     read is answered with status 500, which would otherwise only show up as a page that never finishes loading.
+    /// </summary>
+    public string[] TakeErrors()
+    {
+        var errors = new List<string>();
+
+        while (_errors.TryDequeue(out string? error))
+        {
+            errors.Add(error);
+        }
+
+        return errors.ToArray();
+    }
 
     private StaticSiteHost(HttpListener listener, string webRoot, string baseUrl)
     {
@@ -86,10 +104,11 @@ public sealed class StaticSiteHost : IAsyncDisposable
 
     private async Task HandleAsync(HttpListenerContext context)
     {
+        string requested = context.Request.Url!.AbsolutePath;
+
         try
         {
-            string relative = Uri.UnescapeDataString(context.Request.Url!.AbsolutePath).TrimStart('/');
-            string path = Path.GetFullPath(Path.Combine(_webRoot, relative));
+            string path = Path.GetFullPath(Path.Combine(_webRoot, Uri.UnescapeDataString(requested).TrimStart('/')));
 
             // Never serve anything outside of the published folder; unknown routes fall back to the SPA shell.
             bool isInsideRoot = path.StartsWith(_webRoot, StringComparison.OrdinalIgnoreCase);
@@ -98,18 +117,37 @@ public sealed class StaticSiteHost : IAsyncDisposable
                 path = Path.Combine(_webRoot, "index.html");
             }
 
-            byte[] content = await File.ReadAllBytesAsync(path);
+            byte[] content;
+
+            try
+            {
+                content = await File.ReadAllBytesAsync(path);
+            }
+            catch (Exception ex)
+            {
+                _errors.Enqueue($"{requested}: {ex.GetType().Name}: {ex.Message}");
+                context.Response.StatusCode = 500;
+                return;
+            }
+
             context.Response.ContentType = ContentTypes.GetValueOrDefault(Path.GetExtension(path), "application/octet-stream");
             context.Response.ContentLength64 = content.Length;
             await context.Response.OutputStream.WriteAsync(content);
         }
-        catch (Exception)
+        catch (Exception ex) when (ex is HttpListenerException or IOException or ObjectDisposedException)
         {
-            context.Response.StatusCode = 500;
+            // The browser went away mid-response, for example because the test closed the page. Not a server fault.
         }
         finally
         {
-            context.Response.Close();
+            try
+            {
+                context.Response.Close();
+            }
+            catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException)
+            {
+                // Already closed by the browser.
+            }
         }
     }
 

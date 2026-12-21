@@ -96,6 +96,9 @@ public class WebEditionSmokeTests
     public async Task TearDown()
     {
         await _page.CloseAsync();
+
+        string[] serverErrors = _host?.TakeErrors() ?? [];
+        Assert.That(serverErrors, Is.Empty, "The test web server could not serve: " + string.Join(" | ", serverErrors));
     }
 
     [Test]
@@ -292,6 +295,7 @@ public class WebEditionSmokeTests
         string[] focused = await _page.EvaluateAsync<string[]>(measure);
 
         await _page.EvaluateAsync("() => document.activeElement.blur()");
+
         string[] blurred = await _page.EvaluateAsync<string[]>(measure);
 
         Assert.That(focused[1], Is.EqualTo("none"), "The browser's focus outline should not be drawn around the game.");
