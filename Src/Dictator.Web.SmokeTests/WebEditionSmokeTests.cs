@@ -296,6 +296,11 @@ public class WebEditionSmokeTests
 
         await _page.EvaluateAsync("() => document.activeElement.blur()");
 
+        // The frame's colour fades over 0.2s, so wait for it to change rather than reading it straight away.
+        await _page.WaitForFunctionAsync(
+            "focusedColour => getComputedStyle(document.querySelector('.monitor-frame')).borderTopColor !== focusedColour",
+            focused[2],
+            new PageWaitForFunctionOptions { Timeout = 5_000 });
         string[] blurred = await _page.EvaluateAsync<string[]>(measure);
 
         Assert.That(focused[1], Is.EqualTo("none"), "The browser's focus outline should not be drawn around the game.");
