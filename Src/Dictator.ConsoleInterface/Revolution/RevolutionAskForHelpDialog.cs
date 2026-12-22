@@ -35,7 +35,7 @@ public class RevolutionAskForHelpDialog : BaseScreen, IRevolutionAskForHelpDialo
 
         for (int i = 1; i < 7; i++)
         {
-            if (possibleAllies.TryGetValue(i, out Group value))
+            if (possibleAllies.TryGetValue(i, out Group? value))
             {
                 _consoleService.WriteAt(6, 14 + i, $"{i} {value.Name}");
             }

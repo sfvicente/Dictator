@@ -115,7 +115,7 @@ public class TerminalSizeGuard
     /// <param name="moveCursor">The cursor move, such as a call to <see cref="Console.SetCursorPosition(int, int)"/>.</param>
     /// <param name="afterWaiting">Runs once the window is large enough again, before the move is retried, for example
     /// to clear away the message.</param>
-    public void MoveCursor(Action moveCursor, Action afterWaiting = null)
+    public void MoveCursor(Action moveCursor, Action? afterWaiting = null)
     {
         try
         {
