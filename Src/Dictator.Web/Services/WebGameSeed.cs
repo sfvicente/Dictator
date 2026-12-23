@@ -29,7 +29,7 @@ public static class WebGameSeed
             }
         }
 
-        return GameSeed.Resolve(null!);
+        return GameSeed.Resolve(null);
     }
 
     /// <summary>

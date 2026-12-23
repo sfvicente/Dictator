@@ -22,7 +22,7 @@ are in the git history.
 - All projects target .NET 10, with the SDK pinned in `global.json`. Test tooling was updated to current releases.
 - A new game is reset only through `GameState.Initialise`, so starting values are defined in one place.
 - Clearer names: `Engine.PurchaseHelicopter` (was `PurchasedHelicopter`) and the session `HighScore` (was `LastScore`).
-- Nullable reference checks are on in the core tests project.
+- Nullable reference checks are on in every project.
 - Compiler and analyzer warnings now fail the build, and NUnit's code checks run in every test project.
 - Web edition on phones held upright: a compact header, the on-screen keys in two even rows and large enough to tap,
   and quick taps no longer zoom the page. Held sideways, the keys sit beside the screen so both fit without scrolling.

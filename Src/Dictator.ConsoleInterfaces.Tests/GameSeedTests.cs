@@ -39,7 +39,7 @@ public class GameSeedTests
 
         for (int i = 0; i < seeds.Length; i++)
         {
-            seeds[i] = GameSeed.Resolve(null!).Value;
+            seeds[i] = GameSeed.Resolve(null).Value;
         }
 
         Assert.That(seeds, Is.Unique);

@@ -21,7 +21,7 @@ public sealed record GameSeed(int Value)
     /// <param name="optionValue">The value of the <c>--seed</c> option, or <c>null</c> if it was not given.</param>
     /// <returns>The seed to play with.</returns>
     /// <exception cref="FormatException">The value is not a whole number that fits in an <see cref="int"/>.</exception>
-    public static GameSeed Resolve(string optionValue)
+    public static GameSeed Resolve(string? optionValue)
     {
         if (optionValue is null)
         {
