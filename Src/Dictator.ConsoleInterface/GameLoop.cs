@@ -351,7 +351,7 @@ public class GameLoop
     /// <param name="country">The country the request is made to.</param>
     private async Task AskForLoanAsync(LenderCountry country)
     {
-        await _screens.DisplayLoanApplicationScreenAsync();
+        await _screens.DisplayLoanApplicationScreenAsync(country);
         await _screens.DisplayLoanApplicationResultScreenAsync(_engine.AskForLoan(country));
     }
 

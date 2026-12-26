@@ -12,14 +12,15 @@ using Moq;
 namespace Dictator.Web.Tests;
 
 /// <summary>
-///     The console edition (<see cref="Game"/>) and the web edition (<see cref="WebGameRunner"/>) each have their own
-///     game loop. These tests play whole games through both, with the same seed and the same answers, and check that
-///     they show the same screens, with the same contents, in the same order.
+///     Both editions play the shared <see cref="GameLoop"/>, but through different screens: the console's return the
+///     player's answers directly, while the web's (<see cref="WebGameScreens"/>) wait for keys and turn them into
+///     answers. These tests play whole games through <see cref="Game"/> and <see cref="WebGameRunner"/>, with the same
+///     seed and the same answers, and check that they show the same screens, with the same contents, in the same order.
 /// </summary>
 [TestFixture]
 public class GameLoopParityTests
 {
-    // The web loop draws this question itself instead of going through IUserInterface, so it is left out of the
+    // The web screens draw this question themselves instead of going through IUserInterface, so it is left out of the
     // comparison. The player still answers it in both loops.
     private const string AskForHelpDialog = nameof(IUserInterface.DisplayRevolutionAskForHelpDialog);
 
@@ -103,7 +104,7 @@ public class GameLoopParityTests
             }
             else
             {
-                // Every wait follows a new screen, except for the question the web loop draws itself.
+                // Every wait follows a new screen, except for the question the web screens draw themselves.
                 Assert.That(ScreenText(console), Does.Contain("WHO are you ASKING for HELP"), "Unexpected wait for a key.");
                 key = ToKey(player.ChooseAlly(ReadAllyNumbers(console)));
             }

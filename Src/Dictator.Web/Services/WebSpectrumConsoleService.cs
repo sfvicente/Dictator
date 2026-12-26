@@ -238,12 +238,12 @@ public class WebSpectrumConsoleService : IConsoleService
 
     public void WaitForKeyPressed()
     {
-        // In WebAssembly, key waiting is handled asynchronously by WebGameRunner.WaitForKeyAsync().
+        // In WebAssembly, key waiting is handled asynchronously by WaitForKeyAsync(), which WebGameScreens awaits.
     }
 
     public ConsoleKey ReadKey()
     {
-        // In WebAssembly, key reading is handled asynchronously by WebGameRunner.WaitForKeyAsync().
+        // In WebAssembly, key reading is handled asynchronously by WaitForKeyAsync(), which WebGameScreens awaits.
         return ConsoleKey.Enter;
     }
 

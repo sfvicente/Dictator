@@ -19,6 +19,8 @@ are in the git history.
 
 ### Changed
 
+- Both editions play one shared game loop (`GameLoop`). The web edition used to have its own copy of the rules. A test
+  plays whole games through both editions and checks that they show the same screens.
 - All projects target .NET 10, with the SDK pinned in `global.json`. Test tooling was updated to current releases.
 - A new game is reset only through `GameState.Initialise`, so starting values are defined in one place.
 - Clearer names: `Engine.PurchaseHelicopter` (was `PurchasedHelicopter`) and the session `HighScore` (was `LastScore`).

@@ -122,7 +122,7 @@ public class ConsoleGameScreens : IGameScreens
         return Task.CompletedTask;
     }
 
-    public Task DisplayLoanApplicationScreenAsync()
+    public Task DisplayLoanApplicationScreenAsync(LenderCountry country)
     {
         _userInterface.DisplayLoanApplicationScreen();
         return Task.CompletedTask;

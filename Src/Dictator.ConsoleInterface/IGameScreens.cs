@@ -34,7 +34,8 @@ public interface IGameScreens
     Task<int> DisplayPresidentialDecisionSubDialogAsync(Decision[] decisions);
     Task<DialogResult> DisplayPresidentialDecisionActionDialogAsync(Decision decision);
     Task DisplayDecisionInsufficientFundsScreenAsync(Decision decision, bool isRussianLoanAvailable, bool isAmericanLoanAvailable);
-    Task DisplayLoanApplicationScreenAsync();
+    /// <param name="country">The country asked, for editions that play its tune.</param>
+    Task DisplayLoanApplicationScreenAsync(LenderCountry country);
     Task DisplayLoanApplicationResultScreenAsync(LoanApplicationResult loanApplicationResult);
     Task DisplayTransferToSwissBankAccountAsync(SwissBankAccountTransfer swissBankAccountTransfer, Account account);
     Task DisplayAssassinationAttemptAsync(string groupName);

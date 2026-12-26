@@ -108,12 +108,12 @@ The game rules are kept separate from the user interface, so both editions share
 | Folder | Project | Purpose |
 | --- | --- | --- |
 | `Src/Dictator.Core` | `Dictator.Core` | Game rules and state: groups, petitions, treasury, plots, revolutions, scoring. No UI code. |
-| `Src/Dictator.ConsoleInterface` | `Dictator.ConsoleInterface` | Every screen and dialog, drawn through an `IConsoleService` abstraction, plus the terminal implementation of it and the console game loop. |
+| `Src/Dictator.ConsoleInterface` | `Dictator.ConsoleInterface` | Every screen and dialog, drawn through an `IConsoleService` abstraction, plus the terminal implementation of it and the game loop (`GameLoop`) that both editions play. |
 | `Src/Dictator` | `Dictator` | Console edition: the application entry point and dependency injection setup. |
-| `Src/Dictator.Web` | `Dictator.Web` | Browser edition (Blazor WebAssembly): an `IConsoleService` that draws on a ZX Spectrum-style canvas, and an async version of the game loop. |
+| `Src/Dictator.Web` | `Dictator.Web` | Browser edition (Blazor WebAssembly): an `IConsoleService` that draws on a ZX Spectrum-style canvas, and screens for the shared game loop that wait for keys without blocking the page. |
 | `Src/Dictator.Core.Tests` | `Dictator.Core.Tests` | Unit tests for the game rules. |
-| `Src/Dictator.ConsoleInterfaces.Tests` | `Dictator.ConsoleInterfaces.Tests` | Unit tests for the screens, the console game loop and the dependency injection setup. |
-| `Src/Dictator.Web.Tests` | `Dictator.Web.Tests` | Unit tests for the web edition's game loop, canvas console, keyboard and seed links. |
+| `Src/Dictator.ConsoleInterfaces.Tests` | `Dictator.ConsoleInterfaces.Tests` | Unit tests for the screens, the console game and the dependency injection setup. |
+| `Src/Dictator.Web.Tests` | `Dictator.Web.Tests` | Unit tests for the web edition's game, canvas console, keyboard and seed links, and a check that both editions play the same game from the same seed. |
 | `Src/Dictator.Web.SmokeTests` | `Dictator.Web.SmokeTests` | Browser smoke tests that load the published web edition in headless Chromium. |
 
 Many comments in the engine reference the line numbers of the original Sinclair BASIC listing that the logic was ported from.
